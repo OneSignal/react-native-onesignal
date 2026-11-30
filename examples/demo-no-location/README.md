@@ -23,15 +23,13 @@ resolved.
 
 ## iOS
 
-The `pods` and `update:pods` scripts in `package.json` export the variable so
-CocoaPods resolves OneSignal without the location subspec:
+iOS builds with React Native's Swift Package Manager mode; there is no `pod install`. The `ios` and `update:spm` scripts in `package.json` export the variable so Swift Package Manager resolves OneSignal without the `OneSignalLocation` product:
 
 ```sh
-ONESIGNAL_DISABLE_LOCATION=true bundle exec pod install
+ONESIGNAL_DISABLE_LOCATION=true vp exec react-native spm update
 ```
 
-If you run `pod install` or `pod update` manually, set
-`ONESIGNAL_DISABLE_LOCATION=true` in that shell too.
+If you build iOS another way (Xcode, a raw `xcodebuild` invocation), set `ONESIGNAL_DISABLE_LOCATION=true` in that environment too.
 
 ## Android
 
