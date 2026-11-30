@@ -1,26 +1,19 @@
 # iOS Setup (React Native): Push Notifications + Live Activities
 
-Configure the React Native demo iOS project for OneSignal push notifications and live activities. The bundle id and team come from `ios/demo.xcconfig` (`DEMO_BUNDLE_ID`, default `com.onesignal.example`; `DEMO_TEAM_ID`, default `99SW8E36CT`), set as the project-level base configuration. All paths below are relative to `examples/demo-pods/ios/` unless stated otherwise.
+Configure the React Native demo iOS project for OneSignal push notifications and live activities. The bundle id and team come from `ios/demo.xcconfig` (`DEMO_BUNDLE_ID`, default `com.onesignal.example`; `DEMO_TEAM_ID`, default `99SW8E36CT`), set as the project-level base configuration. All paths below are relative to `examples/demo/ios/` unless stated otherwise.
 
-This guide describes the CocoaPods setup that [`demo-pods`](demo-pods) uses. [`demo`](demo) builds with Swift Package Manager instead: its extension targets link the `OneSignalExtension` (service extension) and `OneSignalFramework` (widget) products of `https://github.com/OneSignal/OneSignal-XCFramework`, and there is no Podfile target.
+The demo builds with React Native's Swift Package Manager mode; there is no Podfile.
 
 ---
 
-## 1. Podfile
+## 1. Swift Package Manager
 
-Open `Podfile` and keep the main React Native target (`target 'demo' do ... end`) as-is.
+`npx react-native spm add` sets up the `demo` target: it adds the generated React Native and autolinked packages, which pull in this SDK's `Package.swift` and its `OneSignal-XCFramework` dependency. `vp run update:spm` regenerates them after dependency changes.
 
-Add two extension targets after the `demo` target block:
+The extension targets are not autolinked. Add the `https://github.com/OneSignal/OneSignal-XCFramework` package to the project (rule "Up to Next Major Version" from `5.0.0`, so the SDK's exact pin decides the version) and link:
 
-```ruby
-target 'OneSignalNotificationServiceExtension' do
-  pod 'OneSignalXCFramework', '>= 5.0.0', '< 6.0'
-end
-
-target 'OneSignalWidgetExtension' do
-  pod 'OneSignalXCFramework', '>= 5.0.0', '< 6.0'
-end
-```
+- `OneSignalExtension` to `OneSignalNotificationServiceExtension`
+- `OneSignalFramework` to `OneSignalWidgetExtension` (for `OneSignalLiveActivities`)
 
 ---
 
@@ -230,7 +223,7 @@ The App Group must match the one in `demo/demo.entitlements`.
 
 Create the `OneSignalWidget/` folder with the following files.
 
-Note: the on-disk folder is `OneSignalWidget` but the Xcode target name is `OneSignalWidgetExtension` (matching the Podfile target).
+Note: the on-disk folder is `OneSignalWidget` but the Xcode target name is `OneSignalWidgetExtension`.
 
 ### Info.plist
 
@@ -370,13 +363,11 @@ The `project.pbxproj` needs native target entries for both extensions. These are
 
 ## 6. Install dependencies
 
-From `examples/demo/`, install JavaScript dependencies, then install iOS pods:
+From `examples/demo/`, install JavaScript dependencies, then generate the Swift packages:
 
 ```sh
 bun install
-cd ios && bundle exec pod install
+vp run update:spm
 ```
 
-This generates the Pods workspace, xcconfig files, and CocoaPods build phases (`[CP] Check Pods Manifest.lock`, `[CP] Embed Pods Frameworks`). Open `demo.xcworkspace` (not `demo.xcodeproj`) going forward.
-
-Note: avoid setting `CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER` directly in extension build settings since CocoaPods provides it via xcconfig.
+Open `demo.xcodeproj` to build in Xcode.
