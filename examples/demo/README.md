@@ -44,7 +44,7 @@ iOS builds use bundle ID `com.onesignal.example` and team `99SW8E36CT` by defaul
 
 To use Firebase on Android, put a `google-services.json` with a client for your Android package in `android/app/`. It's gitignored, and the Google Services plugin is applied only when it exists. Pass `-PFIREBASE_INSTALLATION_ID_ENABLED=true` to Gradle to turn on Firebase Installation ID registration; the build fails if the flag is on without the file.
 
-iOS builds with React Native's Swift Package Manager mode; there is no `pod install`. `vp run ios` generates the Swift packages (`vp run update:spm`) before building. For the CocoaPods build of this app, see [`demo-pods`](../demo-pods).
+iOS builds with React Native's Swift Package Manager mode; there is no `pod install`. `vp run ios` generates the Swift packages (`vp run update:spm`) before building.
 
 `react-native-screens`, `@react-native-async-storage/async-storage`, and `react-native-vector-icons` do not ship a `Package.swift` yet, so `patches/` adds one to each (scaffolded with `react-native spm scaffold`, then fixed by hand) and Bun applies them on install. Drop a patch once its library ships its own manifest.
 
@@ -87,7 +87,6 @@ physical device, expand the notification to verify that both icons render.
 
 ## Other demos
 
-- [`demo-pods`](../demo-pods): this app's iOS build on CocoaPods
 - [`demo-no-location`](../demo-no-location): app without the native location module
 
 ## Build Guide

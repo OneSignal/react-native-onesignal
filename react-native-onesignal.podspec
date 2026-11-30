@@ -1,28 +1,7 @@
-require 'json'
-package_json = JSON.parse(File.read('package.json'))
-# CocoaPods trunk is read-only, so newer OneSignalXCFramework versions ship only via SPM.
-onesignal_xcframework_version = '5.8.1'
-onesignal_disable_location_env = ENV['ONESIGNAL_DISABLE_LOCATION'].to_s.strip.downcase
-onesignal_disable_location = ['true', '1'].include?(onesignal_disable_location_env)
-
-Pod::Spec.new do |s|
-  s.name           = "react-native-onesignal"
-  s.version        = package_json["version"]
-  s.summary        = package_json["description"]
-  s.homepage       = "https://github.com/OneSignal/react-native-onesignal"
-  s.license        = package_json["license"]
-  s.author         = { package_json["author"] => package_json["author"] }
-  s.platform       = :ios, "15.1"
-  s.source         = { :git => "#{package_json["repository"]["url"]}.git", :tag => "#{s.version}" }
-  s.source_files   = 'ios/RCTOneSignal/*.{h,m,mm}'
-  s.static_framework = true
-
-  install_modules_dependencies(s)
-
-  if onesignal_disable_location
-    s.dependency 'OneSignalXCFramework/OneSignal', onesignal_xcframework_version
-    s.dependency 'OneSignalXCFramework/OneSignalInAppMessages', onesignal_xcframework_version
-  else
-    s.dependency 'OneSignalXCFramework', onesignal_xcframework_version
-  end
-end
+# React Native's CLI only autolinks an iOS dependency that has a podspec, even in
+# Swift Package Manager mode, which builds this package from Package.swift instead.
+raise Pod::Informative, <<~MSG
+  react-native-onesignal no longer supports CocoaPods. Use React Native 0.87 or newer in Swift Package Manager mode:
+    npx react-native spm add --deintegrate
+  See https://github.com/OneSignal/react-native-onesignal#swift-package-manager-ios
+MSG
