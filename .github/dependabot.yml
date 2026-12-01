@@ -1,0 +1,8 @@
+version: 2
+updates:
+  - package-ecosystem: 'bun'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+    # Security updates only; version-update PRs are disabled.
+    open-pull-requests-limit: 0
