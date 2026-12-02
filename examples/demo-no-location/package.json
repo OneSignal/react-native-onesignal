@@ -5,12 +5,12 @@
   "scripts": {
     "setup": "../setup.sh",
     "preandroid": "vp run setup",
-    "preios": "vp run setup && vp run update:spm",
+    "preios": "vp run setup && rm -rf ios/Pods ios/demo.xcworkspace && vp run update:spm",
     "android": "ONESIGNAL_DISABLE_LOCATION=true bash ../run-android.sh",
     "ios": "ONESIGNAL_DISABLE_LOCATION=true bash ../run-ios.sh",
-    "update:spm": "ONESIGNAL_DISABLE_LOCATION=true react-native spm update",
+    "update:spm": "react-native spm update",
     "clean:android": "rm -rf android/app/build android/app/.cxx android/build && adb uninstall com.onesignal.example >/dev/null 2>&1 || true",
-    "clean:ios": "rm -rf ios/build",
+    "clean:ios": "rm -rf ios/build ios/Pods ios/demo.xcworkspace",
     "start": "react-native start"
   },
   "dependencies": {
