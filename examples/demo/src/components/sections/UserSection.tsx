@@ -2,9 +2,10 @@ import React, { useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
-import { AppColors, AppTextStyles, AppTheme, AppSpacing } from '../../theme';
+import { AppColors, AppTextStyles, AppTheme } from '../../theme';
 import ActionButton from '../ActionButton';
 import ButtonGrid from '../ButtonGrid';
+import CardKvRow from '../CardKvRow';
 import DropdownMenu, { type DropdownAnchor, type DropdownOption } from '../DropdownMenu';
 import SingleInputModal from '../modals/SingleInputModal';
 import SectionCard from '../SectionCard';
@@ -78,14 +79,6 @@ export default function UserSection({
   const languageLabel =
     LANGUAGE_OPTIONS.find((option) => option.value === language)?.label ?? language;
 
-  const handleLogin = async (userId: string) => {
-    await onLogin(userId);
-  };
-
-  const handleLogout = async () => {
-    await onLogout();
-  };
-
   const openLanguageMenu = () => {
     languageRowRef.current?.measureInWindow((x, y, width, height) => {
       setLanguageAnchor({ x, y, width, height });
@@ -94,33 +87,23 @@ export default function UserSection({
 
   return (
     <SectionCard title="User" sectionKey="user">
-      <View style={[AppTheme.card, styles.card]}>
-        <View style={styles.row}>
-          <Text style={styles.label}>Status</Text>
-          <Text
-            style={[styles.value, isLoggedIn && styles.loggedInText]}
-            testID="user_status_value"
-          >
-            {isLoggedIn ? 'Logged In' : 'Anonymous'}
-          </Text>
-        </View>
-        <View style={styles.divider} />
-        <View style={styles.row}>
-          <Text style={styles.label}>External ID</Text>
-          <Text style={styles.value} numberOfLines={1} testID="user_external_id_value">
-            {externalUserId ?? '—'}
-          </Text>
-        </View>
-        <View style={styles.divider} />
+      <View style={AppTheme.card}>
+        <CardKvRow
+          label="External ID"
+          value={externalUserId}
+          valueTestID="user_external_id_value"
+          copyable
+        />
+        <View style={AppTheme.divider} />
         <TouchableOpacity
           ref={languageRowRef}
           style={styles.row}
           onPress={openLanguageMenu}
           testID="user_language_dropdown"
         >
-          <Text style={styles.label}>Language</Text>
+          <Text style={AppTextStyles.rowLabel}>Language</Text>
           <View style={styles.dropdownValue}>
-            <Text style={styles.languageValue} testID="user_language_value">
+            <Text style={AppTextStyles.rowValue} testID="user_language_value">
               {languageLabel}
             </Text>
             <Icon name="arrow-drop-down" size={22} color={AppColors.osGrey600} />
@@ -129,15 +112,15 @@ export default function UserSection({
       </View>
       <ButtonGrid>
         <ActionButton
-          label={isLoggedIn ? 'SWITCH USER' : 'LOGIN USER'}
+          label={isLoggedIn ? 'Switch User' : 'Login User'}
           onPress={() => setLoginOpen(true)}
           testID="login_user_button"
         />
         {isLoggedIn && (
           <ActionButton
-            label="LOGOUT USER"
-            onPress={handleLogout}
-            variant="outlined"
+            label="Logout User"
+            onPress={onLogout}
+            variant="secondary"
             testID="logout_user_button"
           />
         )}
@@ -147,7 +130,7 @@ export default function UserSection({
         title="Login User"
         placeholder="External User Id"
         confirmLabel="Login"
-        onConfirm={handleLogin}
+        onConfirm={onLogin}
         onClose={() => setLoginOpen(false)}
         testID="login_user_id_input"
       />
@@ -164,38 +147,15 @@ export default function UserSection({
 }
 
 const styles = StyleSheet.create({
-  card: {
-    marginBottom: AppSpacing.gap,
-  },
   row: {
+    minHeight: 24,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 4,
-  },
-  label: {
-    ...AppTextStyles.bodyMedium,
-    color: AppColors.osGrey600,
-  },
-  value: {
-    ...AppTextStyles.bodySmall,
-    color: AppColors.osGrey700,
-    fontFamily: 'monospace',
   },
   dropdownValue: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  languageValue: {
-    ...AppTextStyles.bodySmall,
-    color: AppColors.osGrey700,
-  },
-  loggedInText: {
-    color: AppColors.osSuccess,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: AppColors.osDivider,
-    marginVertical: 8,
+    marginRight: -6,
   },
 });

@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
-import { View, StyleSheet } from 'react-native';
 
-import { AppTheme, AppSpacing } from '../../theme';
 import ActionButton from '../ActionButton';
 import ButtonGrid from '../ButtonGrid';
-import { PairList, EmptyState } from '../ListWidgets';
+import { PairList } from '../ListWidgets';
 import MultiPairInputModal from '../modals/MultiPairInputModal';
 import MultiSelectRemoveModal from '../modals/MultiSelectRemoveModal';
 import PairInputModal from '../modals/PairInputModal';
@@ -33,43 +31,36 @@ export default function TriggersSection({
 
   return (
     <SectionCard title="Triggers" onInfoTap={onInfoTap} sectionKey="triggers">
-      {triggers.length === 0 ? (
-        <View style={[AppTheme.card, styles.listCard]}>
-          <EmptyState message="No triggers added" testID="triggers_empty" />
-        </View>
-      ) : (
-        <View style={styles.listCard}>
-          <PairList
-            items={triggers}
-            layout="stacked"
-            onDelete={(key) => onRemoveSelected([key])}
-            sectionKey="triggers"
-          />
-        </View>
-      )}
+      <PairList
+        items={triggers}
+        emptyMessage="No triggers added"
+        onDelete={(key) => onRemoveSelected([key])}
+        sectionKey="triggers"
+      />
       <ButtonGrid>
         <ActionButton
-          label="ADD TRIGGER"
+          label="Add Trigger"
           onPress={() => setAddOpen(true)}
           testID="add_trigger_button"
         />
         <ActionButton
-          label="ADD TRIGGERS"
+          label="Add Triggers"
+          variant="secondary"
           onPress={() => setAddMultipleOpen(true)}
           testID="add_multiple_triggers_button"
         />
         {triggers.length > 0 && (
           <>
             <ActionButton
-              label="REMOVE TRIGGERS"
+              label="Remove Triggers"
               onPress={() => setRemoveOpen(true)}
-              variant="outlined"
+              variant="secondary"
               testID="remove_triggers_button"
             />
             <ActionButton
-              label="CLEAR ALL"
+              label="Clear All"
               onPress={onClearAll}
-              variant="outlined"
+              variant="secondary"
               testID="clear_triggers_button"
             />
           </>
@@ -99,9 +90,3 @@ export default function TriggersSection({
     </SectionCard>
   );
 }
-
-const styles = StyleSheet.create({
-  listCard: {
-    marginBottom: AppSpacing.gap,
-  },
-});

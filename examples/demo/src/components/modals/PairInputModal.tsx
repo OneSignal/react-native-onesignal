@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { Modal, View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { AppColors, AppDialogStyles, AppInputProps } from '../../theme';
-import DialogBackdrop from './DialogBackdrop';
+import Dialog, { DialogInput, cancelAction } from './Dialog';
 
 interface Props {
   visible: boolean;
@@ -28,17 +27,7 @@ export default function PairInputModal({
   const [keyValue, setKeyValue] = useState('');
   const [val, setVal] = useState('');
 
-  const canSubmit = keyValue.trim() && val.trim();
-
-  const handleConfirm = () => {
-    if (!canSubmit) {
-      return;
-    }
-    onConfirm(keyValue.trim(), val.trim());
-    setKeyValue('');
-    setVal('');
-    onClose();
-  };
+  const canSubmit = !!keyValue.trim() && !!val.trim();
 
   const handleClose = () => {
     setKeyValue('');
@@ -46,67 +35,51 @@ export default function PairInputModal({
     onClose();
   };
 
+  const handleConfirm = () => {
+    if (!canSubmit) {
+      return;
+    }
+    onConfirm(keyValue.trim(), val.trim());
+    handleClose();
+  };
+
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>
-      <DialogBackdrop>
-        <View style={AppDialogStyles.container}>
-          <Text style={AppDialogStyles.title}>{title}</Text>
-          <View style={styles.row}>
-            <TextInput
-              style={[AppDialogStyles.input, styles.halfInput, styles.inputSpacing]}
-              placeholder={keyPlaceholder}
-              placeholderTextColor={AppColors.osGrey600}
-              value={keyValue}
-              onChangeText={setKeyValue}
-              autoFocus
-              {...AppInputProps}
-              testID={keyTestID}
-            />
-            <TextInput
-              style={[AppDialogStyles.input, styles.halfInput, styles.inputSpacing]}
-              placeholder={valuePlaceholder}
-              placeholderTextColor={AppColors.osGrey600}
-              value={val}
-              onChangeText={setVal}
-              {...AppInputProps}
-              testID={valueTestID}
-            />
-          </View>
-          <View style={AppDialogStyles.actions}>
-            <TouchableOpacity style={AppDialogStyles.actionBtn} onPress={handleClose}>
-              <Text style={AppDialogStyles.actionText}>Cancel</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={AppDialogStyles.actionBtn}
-              onPress={handleConfirm}
-              disabled={!canSubmit}
-              testID="singlepair_confirm_button"
-            >
-              <Text
-                style={[
-                  AppDialogStyles.actionText,
-                  !canSubmit && AppDialogStyles.actionTextDisabled,
-                ]}
-              >
-                Add
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </DialogBackdrop>
-    </Modal>
+    <Dialog
+      visible={visible}
+      title={title}
+      onClose={handleClose}
+      actions={[
+        cancelAction(handleClose),
+        {
+          label: 'Add',
+          onPress: handleConfirm,
+          disabled: !canSubmit,
+          testID: 'singlepair_confirm_button',
+        },
+      ]}
+    >
+      <View style={styles.row}>
+        <DialogInput
+          style={styles.half}
+          placeholder={keyPlaceholder}
+          value={keyValue}
+          onChangeText={setKeyValue}
+          autoFocus
+          testID={keyTestID}
+        />
+        <DialogInput
+          style={styles.half}
+          placeholder={valuePlaceholder}
+          value={val}
+          onChangeText={setVal}
+          testID={valueTestID}
+        />
+      </View>
+    </Dialog>
   );
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  halfInput: {
-    flex: 1,
-  },
-  inputSpacing: {
-    marginBottom: 12,
-  },
+  row: { flexDirection: 'row', gap: 8 },
+  half: { flex: 1 },
 });

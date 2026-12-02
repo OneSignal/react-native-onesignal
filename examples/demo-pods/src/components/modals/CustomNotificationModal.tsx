@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
-import { Modal, View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 
-import { AppColors, AppDialogStyles, AppInputProps } from '../../theme';
-import DialogBackdrop from './DialogBackdrop';
+import Dialog, { DialogInput, cancelAction } from './Dialog';
 
 interface Props {
   visible: boolean;
@@ -14,7 +12,13 @@ export default function CustomNotificationModal({ visible, onConfirm, onClose }:
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
 
-  const canSubmit = title.trim() && body.trim();
+  const canSubmit = !!title.trim() && !!body.trim();
+
+  const handleClose = () => {
+    setTitle('');
+    setBody('');
+    onClose();
+  };
 
   const handleConfirm = () => {
     if (!canSubmit) {
@@ -24,63 +28,29 @@ export default function CustomNotificationModal({ visible, onConfirm, onClose }:
     handleClose();
   };
 
-  const handleClose = () => {
-    setTitle('');
-    setBody('');
-    onClose();
-  };
-
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>
-      <DialogBackdrop>
-        <View style={AppDialogStyles.container}>
-          <Text style={AppDialogStyles.title}>Custom Notification</Text>
-          <TextInput
-            style={[AppDialogStyles.input, styles.inputSpacing]}
-            placeholder="Title"
-            placeholderTextColor={AppColors.osGrey600}
-            value={title}
-            onChangeText={setTitle}
-            autoFocus
-            {...AppInputProps}
-            testID="custom_notification_title_input"
-          />
-          <TextInput
-            style={[AppDialogStyles.input, styles.inputSpacing]}
-            placeholder="Body"
-            placeholderTextColor={AppColors.osGrey600}
-            value={body}
-            onChangeText={setBody}
-            {...AppInputProps}
-            testID="custom_notification_body_input"
-          />
-          <View style={AppDialogStyles.actions}>
-            <TouchableOpacity style={AppDialogStyles.actionBtn} onPress={handleClose}>
-              <Text style={AppDialogStyles.actionText}>Cancel</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={AppDialogStyles.actionBtn}
-              onPress={handleConfirm}
-              disabled={!canSubmit}
-            >
-              <Text
-                style={[
-                  AppDialogStyles.actionText,
-                  !canSubmit && AppDialogStyles.actionTextDisabled,
-                ]}
-              >
-                Send
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </DialogBackdrop>
-    </Modal>
+    <Dialog
+      visible={visible}
+      title="Custom Notification"
+      onClose={handleClose}
+      actions={[
+        cancelAction(handleClose),
+        { label: 'Send', onPress: handleConfirm, disabled: !canSubmit },
+      ]}
+    >
+      <DialogInput
+        placeholder="Title"
+        value={title}
+        onChangeText={setTitle}
+        autoFocus
+        testID="custom_notification_title_input"
+      />
+      <DialogInput
+        placeholder="Body"
+        value={body}
+        onChangeText={setBody}
+        testID="custom_notification_body_input"
+      />
+    </Dialog>
   );
 }
-
-const styles = StyleSheet.create({
-  inputSpacing: {
-    marginBottom: 12,
-  },
-});

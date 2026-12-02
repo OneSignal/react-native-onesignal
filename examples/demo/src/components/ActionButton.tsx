@@ -1,20 +1,17 @@
 import React, { useContext } from 'react';
-import { TouchableOpacity, Text, StyleSheet, View, ActivityIndicator } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { AppColors, AppSpacing } from '../theme';
+import { AppColors, AppTextStyles } from '../theme';
 import { ButtonGridContext } from './ButtonGrid';
 
 interface Props {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'outlined';
+  variant?: 'primary' | 'secondary';
   disabled?: boolean;
   loading?: boolean;
   testID?: string;
   icon?: React.ReactNode;
-  iconPosition?: 'left' | 'right';
-  leftAligned?: boolean;
-  compact?: boolean;
 }
 
 export default function ActionButton({
@@ -25,92 +22,91 @@ export default function ActionButton({
   loading,
   testID,
   icon,
-  iconPosition = 'left',
-  leftAligned,
-  compact,
 }: Props) {
   const inGrid = useContext(ButtonGridContext);
-  const singleLine = compact || inGrid;
-  const bgColor = variant === 'primary' ? AppColors.osPrimary : 'transparent';
-
-  const borderStyle =
-    variant === 'outlined' ? { borderWidth: 1, borderColor: AppColors.osPrimary } : {};
-
-  const textColor = variant === 'outlined' ? AppColors.osPrimary : AppColors.white;
+  const isDisabled = disabled || loading;
+  const primary = variant === 'primary';
+  const textColor = isDisabled ? AppColors.osGrey500 : primary ? AppColors.white : AppColors.osInk;
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={onPress}
-      disabled={disabled || loading}
+      disabled={isDisabled}
       testID={testID}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!isDisabled }}
+      // A black ripple keeps red buttons from flashing pink with the label color.
+      android_ripple={{ color: AppColors.osPressedOverlay }}
       style={[
         styles.button,
-        { backgroundColor: bgColor },
-        borderStyle,
-        singleLine && styles.compact,
+        primary ? styles.primary : styles.secondary,
+        primary && isDisabled && styles.primaryDisabled,
         inGrid && styles.gridCell,
-        (disabled || loading) && styles.disabled,
       ]}
-      activeOpacity={0.8}
     >
-      {loading ? (
-        <ActivityIndicator color={textColor} />
-      ) : (
-        <View style={[styles.inner, leftAligned && styles.leftAligned]}>
-          {icon && iconPosition === 'left' && <View style={styles.iconLeft}>{icon}</View>}
-          <Text
-            style={[styles.text, { color: textColor }, singleLine && styles.compactText]}
-            numberOfLines={singleLine ? 1 : undefined}
-            adjustsFontSizeToFit={singleLine}
-          >
-            {label}
-          </Text>
-          {icon && iconPosition === 'right' && <View style={styles.iconRight}>{icon}</View>}
-        </View>
+      {({ pressed }) => (
+        <>
+          {pressed && Platform.OS === 'ios' && <View style={styles.pressedOverlay} />}
+          {loading ? (
+            <ActivityIndicator color={textColor} />
+          ) : (
+            <View style={styles.inner}>
+              {icon && <View style={styles.icon}>{icon}</View>}
+              <Text
+                style={[AppTextStyles.button, styles.text, { color: textColor }]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.7}
+              >
+                {label}
+              </Text>
+            </View>
+          )}
+        </>
       )}
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
-    borderRadius: 8,
-    height: 48,
+    height: 40,
+    borderRadius: 10,
     justifyContent: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     width: '100%',
-    marginBottom: AppSpacing.gap,
+    overflow: 'hidden',
+  },
+  primary: {
+    backgroundColor: AppColors.osPrimary,
+  },
+  primaryDisabled: {
+    backgroundColor: AppColors.osNeutralBackground,
+  },
+  secondary: {
+    backgroundColor: 'transparent',
+    borderWidth: 1.5,
+    borderColor: AppColors.osControlBorder,
+  },
+  pressedOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: AppColors.osPressedOverlay,
   },
   inner: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  leftAligned: {
-    justifyContent: 'flex-start',
-  },
   text: {
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  compact: {
-    paddingHorizontal: 8,
-  },
-  compactText: {
     flexShrink: 1,
+    textAlign: 'center',
   },
   gridCell: {
     width: 'auto',
     flexGrow: 1,
     flexBasis: '40%',
   },
-  iconLeft: {
+  icon: {
     marginRight: 8,
-  },
-  iconRight: {
-    marginLeft: 8,
-  },
-  disabled: {
-    opacity: 0.5,
   },
 });

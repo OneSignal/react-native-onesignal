@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Switch, StyleSheet } from 'react-native';
+import { StyleSheet, Switch, Text, View } from 'react-native';
 
 import { AppColors, AppTextStyles } from '../theme';
 
@@ -23,15 +23,21 @@ export default function ToggleRow({
   return (
     <View style={styles.row}>
       <View style={styles.textContainer}>
-        <Text style={styles.label}>{label}</Text>
-        {description && <Text style={styles.description}>{description}</Text>}
+        <Text style={[AppTextStyles.rowLabel, disabled && styles.labelDisabled]}>{label}</Text>
+        {description && (
+          <Text style={[AppTextStyles.bodySmall, disabled && styles.descriptionDisabled]}>
+            {description}
+          </Text>
+        )}
       </View>
       <Switch
         value={value}
         onValueChange={onValueChange}
         disabled={disabled}
-        trackColor={{ false: '#E0E0E0', true: AppColors.osPrimary }}
+        trackColor={{ false: AppColors.osSwitchTrack, true: AppColors.osPrimary }}
+        ios_backgroundColor={AppColors.osSwitchTrack}
         thumbColor={AppColors.white}
+        style={disabled && !value ? styles.switchDisabled : undefined}
         testID={testID}
       />
     </View>
@@ -44,18 +50,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: 4,
+    gap: 12,
   },
   textContainer: {
     flex: 1,
-    marginRight: 12,
+    gap: 2,
   },
-  label: {
-    ...AppTextStyles.bodyMedium,
-    color: '#212121',
-  },
-  description: {
-    ...AppTextStyles.bodySmall,
-    color: AppColors.osGrey600,
-    marginTop: 2,
-  },
+  labelDisabled: { opacity: 0.45 },
+  descriptionDisabled: { opacity: 0.55 },
+  switchDisabled: { opacity: 0.5 },
 });

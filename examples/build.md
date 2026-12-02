@@ -121,6 +121,14 @@ Android setup: add to `android/app/build.gradle`:
 apply from: "../../node_modules/react-native-vector-icons/fonts.gradle"
 ```
 
+### Font
+
+The demo uses Google Sans Flex (static Regular, Medium, SemiBold, Bold files in `assets/fonts`, license in `assets/licenses`).
+
+- Android: a `copyDemoFonts` Gradle task copies `assets/fonts/*.ttf` into a generated assets dir, so RN loads them by file name (`GoogleSansFlex-Medium`).
+- iOS: the files are in the app target's Resources and `UIAppFonts`; RN looks them up by PostScript name (`GoogleSansFlex-14ptMedium`).
+- `font(weight)` in `src/theme.ts` picks the per-platform family; don't set `fontWeight` alongside it.
+
 ### Environment variables
 
 - `react-native-dotenv` Babel plugin loads `.env` at build time; module id is `@env`.
@@ -129,6 +137,7 @@ apply from: "../../node_modules/react-native-vector-icons/fonts.gradle"
   - `ONESIGNAL_APP_ID` -- app id passed to `OneSignal.initialize(...)`.
   - `ONESIGNAL_API_KEY` -- REST key used by `OneSignalApiService` for sends and Live Activity update/end.
   - `ONESIGNAL_ANDROID_CHANNEL_ID` -- channel id sent with the WITH SOUND push (`android_channel_id`).
+  - `SHOW_JWT` -- reserved for the JWT UI (exported from `src/config.ts`); no effect until the SDK exposes JWT APIs.
 - An empty `ONESIGNAL_APP_ID` falls back to the shared demo app `1154c350-e715-4b71-a58b-1b84b6745baa`.
 
 ---
@@ -374,10 +383,13 @@ examples/demo/
 ├── package.json
 ├── tsconfig.json
 ├── assets/
+│   ├── fonts/
+│   └── licenses/
 ├── types/
 │   ├── env.d.ts
 │   └── svg.d.ts
 ├── src/
+│   ├── config.ts
 │   ├── theme.ts
 │   ├── models/
 │   │   ├── UserData.ts
@@ -386,6 +398,7 @@ examples/demo/
 │   ├── services/
 │   │   ├── OneSignalApiService.ts
 │   │   ├── PreferencesService.ts
+│   │   ├── Clipboard.ts
 │   │   └── TooltipHelper.ts
 │   ├── hooks/
 │   │   └── useOneSignal.ts
@@ -398,8 +411,10 @@ examples/demo/
 │       ├── SectionCard.tsx
 │       ├── ToggleRow.tsx
 │       ├── ActionButton.tsx
+│       ├── CardKvRow.tsx
 │       ├── ListWidgets.tsx
 │       ├── modals/
+│       │   ├── Dialog.tsx
 │       │   ├── SingleInputModal.tsx
 │       │   ├── PairInputModal.tsx
 │       │   ├── MultiPairInputModal.tsx

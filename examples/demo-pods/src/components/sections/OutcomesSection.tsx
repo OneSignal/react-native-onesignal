@@ -37,9 +37,9 @@ export default function OutcomesSection({
   };
 
   return (
-    <SectionCard title="Outcome Events" onInfoTap={onInfoTap} sectionKey="outcomes">
+    <SectionCard title="Outcomes" onInfoTap={onInfoTap} sectionKey="outcomes">
       <ActionButton
-        label="SEND OUTCOME"
+        label="Send Outcome"
         onPress={() => setOpen(true)}
         testID="send_outcome_button"
       />

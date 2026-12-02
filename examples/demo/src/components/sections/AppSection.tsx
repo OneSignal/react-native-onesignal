@@ -1,7 +1,10 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Linking, StyleSheet } from 'react-native';
+import { Linking, StyleSheet, Text, View } from 'react-native';
+import Icon from 'react-native-vector-icons/MaterialIcons';
 
-import { AppColors, AppTextStyles, AppTheme, AppSpacing } from '../../theme';
+import { DEFAULT_APP_ID } from '../../config';
+import { AppColors, AppTextStyles, AppTheme, font } from '../../theme';
+import CardKvRow from '../CardKvRow';
 import SectionCard from '../SectionCard';
 import ToggleRow from '../ToggleRow';
 
@@ -22,33 +25,10 @@ export default function AppSection({
 }: Props) {
   return (
     <SectionCard title="App" sectionKey="app">
-      {/* App ID display */}
-      <View style={[AppTheme.card, styles.appIdCard]}>
-        <View style={styles.idRow}>
-          <Text style={styles.idLabel}>App ID</Text>
-          <Text
-            style={styles.idValue}
-            numberOfLines={1}
-            ellipsizeMode="middle"
-            testID="app_id_value"
-          >
-            {appId}
-          </Text>
-        </View>
-      </View>
-
-      {/* Guidance Banner */}
-      <View style={styles.banner}>
-        <Text style={styles.bannerText}>
-          Add your own App ID, then rebuild to fully test all functionality.
-        </Text>
-        <TouchableOpacity onPress={() => Linking.openURL('https://onesignal.com')}>
-          <Text style={styles.bannerLink}>Get your keys at onesignal.com</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Consent Card */}
+      {appId === DEFAULT_APP_ID && <GuidanceBanner />}
       <View style={AppTheme.card}>
+        <CardKvRow label="App ID" value={appId} valueTestID="app_id_value" copyable />
+        <View style={AppTheme.divider} />
         <ToggleRow
           label="Consent Required"
           description="Require consent before SDK processes data"
@@ -73,39 +53,47 @@ export default function AppSection({
   );
 }
 
+function GuidanceBanner() {
+  return (
+    <View style={styles.banner}>
+      <Icon name="info-outline" size={16} color={AppColors.osWarningIcon} />
+      <View style={styles.bannerText}>
+        <Text style={styles.text}>Set your App ID and rebuild to test all features</Text>
+        <Text
+          style={styles.link}
+          onPress={() => Linking.openURL('https://onesignal.com')}
+          accessibilityRole="link"
+        >
+          Create an app at onesignal.com
+        </Text>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  appIdCard: {
-    marginBottom: AppSpacing.gap,
-  },
-  idRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  idLabel: {
-    ...AppTextStyles.bodyMedium,
-    color: AppColors.osGrey600,
-  },
-  idValue: {
-    ...AppTextStyles.bodySmall,
-    color: AppColors.osGrey700,
-    flex: 1,
-    textAlign: 'right',
-    marginLeft: 8,
-    fontFamily: 'monospace',
-  },
   banner: {
-    ...AppTheme.card,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
     backgroundColor: AppColors.osWarningBackground,
-    marginBottom: AppSpacing.gap,
+    borderWidth: 1,
+    borderColor: AppColors.osWarningBorder,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
   },
   bannerText: {
-    ...AppTextStyles.bodySmall,
-    color: AppColors.osGrey700,
+    flex: 1,
+    gap: 4,
   },
-  bannerLink: {
+  text: {
     ...AppTextStyles.bodySmall,
+    color: AppColors.osWarningText,
+  },
+  link: {
+    ...font('semibold'),
+    fontSize: 12,
     color: AppColors.osPrimary,
-    fontWeight: '600',
   },
 });

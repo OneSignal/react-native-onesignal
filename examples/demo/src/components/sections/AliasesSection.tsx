@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
-import { View, StyleSheet } from 'react-native';
 
-import { AppTheme, AppSpacing } from '../../theme';
 import ActionButton from '../ActionButton';
 import ButtonGrid from '../ButtonGrid';
-import { PairList, EmptyState, LoadingState } from '../ListWidgets';
+import { PairList } from '../ListWidgets';
 import MultiPairInputModal from '../modals/MultiPairInputModal';
 import PairInputModal from '../modals/PairInputModal';
 import SectionCard from '../SectionCard';
@@ -33,27 +31,21 @@ export default function AliasesSection({
 
   return (
     <SectionCard title="Aliases" onInfoTap={onInfoTap} sectionKey="aliases">
-      {filtered.length === 0 ? (
-        <View style={[AppTheme.card, styles.listCard]}>
-          {loading ? (
-            <LoadingState testID="aliases_loading" />
-          ) : (
-            <EmptyState message="No aliases added" testID="aliases_empty" />
-          )}
-        </View>
-      ) : (
-        <View style={styles.listCard}>
-          <PairList items={filtered} layout="stacked" sectionKey="aliases" />
-        </View>
-      )}
+      <PairList
+        items={filtered}
+        emptyMessage="No aliases added"
+        loading={loading}
+        sectionKey="aliases"
+      />
       <ButtonGrid>
         <ActionButton
-          label="ADD ALIAS"
+          label="Add Alias"
           onPress={() => setAddOpen(true)}
           testID="add_alias_button"
         />
         <ActionButton
-          label="ADD ALIASES"
+          label="Add Aliases"
+          variant="secondary"
           onPress={() => setAddMultipleOpen(true)}
           testID="add_multiple_aliases_button"
         />
@@ -79,9 +71,3 @@ export default function AliasesSection({
     </SectionCard>
   );
 }
-
-const styles = StyleSheet.create({
-  listCard: {
-    marginBottom: AppSpacing.gap,
-  },
-});

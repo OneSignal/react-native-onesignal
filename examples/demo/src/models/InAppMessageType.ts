@@ -10,12 +10,12 @@ export enum InAppMessageType {
 }
 
 export const iamTypeLabel: Record<InAppMessageType, string> = {
-  [InAppMessageType.TopBanner]: 'TOP',
-  [InAppMessageType.BottomBanner]: 'BOTTOM',
-  [InAppMessageType.CenterModal]: 'CENTER',
+  [InAppMessageType.TopBanner]: 'Top',
+  [InAppMessageType.BottomBanner]: 'Bottom',
+  [InAppMessageType.CenterModal]: 'Center',
   [InAppMessageType.Html]: 'HTML',
-  [InAppMessageType.FullScreen]: 'FULL',
-  [InAppMessageType.FullBleed]: 'FULL BLEED',
-  [InAppMessageType.Carousel]: 'CAROUSEL',
-  [InAppMessageType.CarouselBleed]: 'CAROUSEL BLEED',
+  [InAppMessageType.FullScreen]: 'Full',
+  [InAppMessageType.FullBleed]: 'Full Bleed',
+  [InAppMessageType.Carousel]: 'Carousel',
+  [InAppMessageType.CarouselBleed]: 'Carousel Bleed',
 };

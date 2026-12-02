@@ -26,6 +26,10 @@
 		B10000000000000000000003 /* template-bookmark-icon.png in Resources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* template-bookmark-icon.png */; };
 		B10000000000000000000004 /* template-share-icon.png in Resources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* template-share-icon.png */; };
 		BB68C614BBE2B4BDEA04F2B6 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEFF24CDEE2A22243C2367DC /* SceneDelegate.swift */; };
+		F05F1E0000000000000000BB /* GoogleSansFlex-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F05F1E0000000000000000AA /* GoogleSansFlex-Regular.ttf */; };
+		F05F1E0100000000000000BB /* GoogleSansFlex-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F05F1E0100000000000000AA /* GoogleSansFlex-Medium.ttf */; };
+		F05F1E0200000000000000BB /* GoogleSansFlex-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F05F1E0200000000000000AA /* GoogleSansFlex-SemiBold.ttf */; };
+		F05F1E0300000000000000BB /* GoogleSansFlex-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F05F1E0300000000000000AA /* GoogleSansFlex-Bold.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -92,6 +96,10 @@
 		B20000000000000000000002 /* template-share-icon.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = "template-share-icon.png"; path = "demo/template-share-icon.png"; sourceTree = "<group>"; };
 		BEFF24CDEE2A22243C2367DC /* SceneDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = demo/SceneDelegate.swift; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
+		F05F1E0000000000000000AA /* GoogleSansFlex-Regular.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = GoogleSansFlex-Regular.ttf; path = "../assets/fonts/GoogleSansFlex-Regular.ttf"; sourceTree = SOURCE_ROOT; };
+		F05F1E0100000000000000AA /* GoogleSansFlex-Medium.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = GoogleSansFlex-Medium.ttf; path = "../assets/fonts/GoogleSansFlex-Medium.ttf"; sourceTree = SOURCE_ROOT; };
+		F05F1E0200000000000000AA /* GoogleSansFlex-SemiBold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = GoogleSansFlex-SemiBold.ttf; path = "../assets/fonts/GoogleSansFlex-SemiBold.ttf"; sourceTree = SOURCE_ROOT; };
+		F05F1E0300000000000000AA /* GoogleSansFlex-Bold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = GoogleSansFlex-Bold.ttf; path = "../assets/fonts/GoogleSansFlex-Bold.ttf"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -131,6 +139,10 @@
 				761780EC2CA45674006654EE /* AppDelegate.swift */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
+				F05F1E0000000000000000AA /* GoogleSansFlex-Regular.ttf */,
+				F05F1E0100000000000000AA /* GoogleSansFlex-Medium.ttf */,
+				F05F1E0200000000000000AA /* GoogleSansFlex-SemiBold.ttf */,
+				F05F1E0300000000000000AA /* GoogleSansFlex-Bold.ttf */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
 				A20000000000000000000011 /* demo.entitlements */,
 				B20000000000000000000001 /* template-bookmark-icon.png */,
@@ -332,6 +344,10 @@
 				5F8F7D5C84F8947D278D5B06 /* PrivacyInfo.xcprivacy in Resources */,
 				B10000000000000000000001 /* template-bookmark-icon.png in Resources */,
 				B10000000000000000000002 /* template-share-icon.png in Resources */,
+				F05F1E0000000000000000BB /* GoogleSansFlex-Regular.ttf in Resources */,
+				F05F1E0100000000000000BB /* GoogleSansFlex-Medium.ttf in Resources */,
+				F05F1E0200000000000000BB /* GoogleSansFlex-SemiBold.ttf in Resources */,
+				F05F1E0300000000000000BB /* GoogleSansFlex-Bold.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

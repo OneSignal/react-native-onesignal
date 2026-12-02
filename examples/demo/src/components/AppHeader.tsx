@@ -1,11 +1,11 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackHeaderProps } from '@react-navigation/native-stack';
 import React from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
-import { AppColors } from '../theme';
+import { AppColors, AppTextStyles } from '../theme';
 
 export default function AppHeader({ options, back }: NativeStackHeaderProps) {
   const navigation = useNavigation();
@@ -19,13 +19,15 @@ export default function AppHeader({ options, back }: NativeStackHeaderProps) {
     );
 
   return (
-    <View style={[styles.shadowWrap, { paddingTop: insets.top }]}>
+    <View style={[styles.wrap, { paddingTop: insets.top }]}>
       <View style={styles.bar}>
         <View style={styles.side}>
           {back ? (
             <Pressable
               onPress={navigation.goBack}
-              hitSlop={12}
+              hitSlop={4}
+              accessibilityRole="button"
+              accessibilityLabel="Back"
               style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
             >
               <Icon name="arrow-back" size={24} color={AppColors.white} />
@@ -40,29 +42,17 @@ export default function AppHeader({ options, back }: NativeStackHeaderProps) {
 }
 
 const styles = StyleSheet.create({
-  shadowWrap: {
+  wrap: {
     backgroundColor: AppColors.osPrimary,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.25,
-        shadowRadius: 6,
-      },
-      android: {
-        elevation: 8,
-      },
-    }),
-    zIndex: 10,
   },
   bar: {
-    height: 56,
+    height: 48,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 4,
   },
   side: {
-    width: 56,
+    width: 48,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -82,8 +72,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   title: {
+    ...AppTextStyles.bodyLarge,
     color: AppColors.white,
-    fontSize: 18,
-    fontWeight: '600',
   },
 });

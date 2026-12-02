@@ -1,7 +1,7 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View } from 'react-native';
 
-import { AppTheme, AppSpacing } from '../../theme';
+import { AppTheme } from '../../theme';
 import ActionButton from '../ActionButton';
 import ButtonGrid from '../ButtonGrid';
 import SectionCard from '../SectionCard';
@@ -32,7 +32,7 @@ export default function LocationSection({
 
   return (
     <SectionCard title="Location" onInfoTap={onInfoTap} sectionKey="location">
-      <View style={[AppTheme.card, styles.locationCard]}>
+      <View style={AppTheme.card}>
         <ToggleRow
           label="Location Shared"
           description="Share device location with OneSignal"
@@ -43,12 +43,13 @@ export default function LocationSection({
       </View>
       <ButtonGrid>
         <ActionButton
-          label="PROMPT LOCATION"
+          label="Prompt Location"
           onPress={onRequestLocationPermission}
           testID="prompt_location_button"
         />
         <ActionButton
-          label="CHECK LOCATION"
+          label="Check Location"
+          variant="secondary"
           onPress={handleCheckLocation}
           testID="check_location_button"
         />
@@ -56,9 +57,3 @@ export default function LocationSection({
     </SectionCard>
   );
 }
-
-const styles = StyleSheet.create({
-  locationCard: {
-    marginBottom: AppSpacing.gap,
-  },
-});

@@ -1,10 +1,16 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
 
-import { AppColors, AppTextStyles, AppTheme, AppSpacing } from '../../theme';
+import { AppColors, AppTextStyles, AppTheme } from '../../theme';
 import ActionButton from '../ActionButton';
 import ButtonGrid from '../ButtonGrid';
 import SectionCard from '../SectionCard';
+
+const titleCase = (status: string) =>
+  status
+    .split('_')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
 
 const ORDER_STATUSES = [
   { status: 'preparing', message: 'Your order is being prepared', estimatedTime: '15 min' },
@@ -81,30 +87,28 @@ export default function LiveActivitySection({
           testID="live_activity_order_number_input"
         />
       </View>
-      <View style={styles.buttons}>
-        <ButtonGrid>
-          <ActionButton
-            label="START ACTIVITY"
-            onPress={handleStart}
-            disabled={!activityId.trim()}
-            testID="start_live_activity_button"
-          />
-          <ActionButton
-            label={`UPDATE → ${nextStatus.status.replaceAll('_', ' ').toUpperCase()}`}
-            onPress={handleUpdate}
-            disabled={!activityId.trim() || updating || !hasApiKey}
-            loading={updating}
-            testID="update_live_activity_button"
-          />
-          <ActionButton
-            label="END ACTIVITY"
-            onPress={() => onEnd(activityId)}
-            disabled={!activityId.trim() || !hasApiKey}
-            variant="outlined"
-            testID="end_live_activity_button"
-          />
-        </ButtonGrid>
-      </View>
+      <ButtonGrid>
+        <ActionButton
+          label="Start Activity"
+          onPress={handleStart}
+          disabled={!activityId.trim()}
+          testID="start_live_activity_button"
+        />
+        <ActionButton
+          label={`Update → ${titleCase(nextStatus.status)}`}
+          onPress={handleUpdate}
+          disabled={!activityId.trim() || updating || !hasApiKey}
+          loading={updating}
+          testID="update_live_activity_button"
+        />
+        <ActionButton
+          label="End Activity"
+          onPress={() => onEnd(activityId)}
+          disabled={!activityId.trim() || !hasApiKey}
+          variant="secondary"
+          testID="end_live_activity_button"
+        />
+      </ButtonGrid>
     </SectionCard>
   );
 }
@@ -153,11 +157,7 @@ const styles = StyleSheet.create({
     ...AppTextStyles.bodyMedium,
     flex: 1,
     textAlign: 'right',
-    color: '#212121',
     paddingVertical: 4,
     marginLeft: 8,
-  },
-  buttons: {
-    marginTop: AppSpacing.gap,
   },
 });
