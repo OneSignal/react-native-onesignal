@@ -23,13 +23,13 @@ resolved.
 
 ## iOS
 
-iOS builds with React Native's Swift Package Manager mode; there is no `pod install`. The `ios` and `update:spm` scripts in `package.json` export the variable so Swift Package Manager resolves OneSignal without the `OneSignalLocation` product:
+iOS builds with React Native's Swift Package Manager mode; there is no `pod install`. Swift Package Manager reads `ONESIGNAL_DISABLE_LOCATION` when Xcode or `xcodebuild` resolves the SDK's `Package.swift`, not during `react-native spm update`. The `ios` script in `package.json` exports it for the build:
 
 ```sh
-ONESIGNAL_DISABLE_LOCATION=true vp exec react-native spm update
+ONESIGNAL_DISABLE_LOCATION=true bash ../run-ios.sh
 ```
 
-If you build iOS another way (Xcode, a raw `xcodebuild` invocation), set `ONESIGNAL_DISABLE_LOCATION=true` in that environment too.
+When building from Xcode, launch it from a terminal that exports `ONESIGNAL_DISABLE_LOCATION=true`, then reset package caches (File > Packages > Reset Package Caches) so a previously resolved graph does not keep `OneSignalLocation`. Set it the same way for a raw `xcodebuild` invocation.
 
 ## Android
 
@@ -45,4 +45,4 @@ set `ONESIGNAL_DISABLE_LOCATION=true` in that environment too.
 
 ## App Code
 
-`App.tsx` initializes OneSignal and requests notification permission without calling the `OneSignal.Location` namespace. With the native flags enabled, the build excludes the native OneSignal location module.
+`App.tsx` includes a button that calls `OneSignal.Location.requestPermission()`. With the native flags enabled, the build excludes the native OneSignal location module, so this call shows how the SDK behaves when location is unavailable.
