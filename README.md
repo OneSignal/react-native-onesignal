@@ -33,9 +33,9 @@ See the [Setup Guide](https://documentation.onesignal.com/docs/react-native-sdk-
 
 #### Swift Package Manager (iOS)
 
-This package ships a `Package.swift` for React Native's Swift Package Manager mode (React Native `0.87` and later). In that mode it is the Swift package `ReactNativeOneSignal`, which brings in `OneSignal-XCFramework` at the same version the podspec uses. Run `npx react-native spm add` (or `npx react-native spm update` if SPM is already set up) after installing. CocoaPods apps are unaffected.
+This package ships a `Package.swift` for React Native's Swift Package Manager mode (React Native `0.87` and later). In that mode it is the Swift package `ReactNativeOneSignal`, which brings in `OneSignal-XCFramework`. Run `npx react-native spm add` (or `npx react-native spm update` if SPM is already set up) after installing. CocoaPods apps stay on OneSignalXCFramework `5.8.1`, because CocoaPods trunk is read-only and newer iOS SDK versions ship only through Swift Package Manager.
 
-A Notification Service Extension target is not managed by React Native's autolinker. Add the `OneSignalExtension` product from `https://github.com/OneSignal/OneSignal-XCFramework` to it in Xcode, at the same version.
+A Notification Service Extension target is not managed by React Native's autolinker. Add the `OneSignalExtension` product from `https://github.com/OneSignal/OneSignal-XCFramework` to it in Xcode, at the version `Package.swift` pins.
 
 With pnpm, React Native's SwiftPM Release builds can fail with `hermesc: No such file or directory`, because React Native looks for `hermes-compiler` at the top level of `node_modules`. Hoist it in `pnpm-workspace.yaml` (or with `public-hoist-pattern[]=hermes-compiler` in `.npmrc` on pnpm 9 and earlier), then reinstall:
 

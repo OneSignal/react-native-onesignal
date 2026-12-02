@@ -10,7 +10,6 @@ func oneSignalEnvFlag(_ name: String) -> Bool {
 
 let oneSignalDisableLocation = oneSignalEnvFlag("ONESIGNAL_DISABLE_LOCATION")
 
-// Keep in sync with onesignal_xcframework_version in react-native-onesignal.podspec.
 let oneSignalXCFrameworkVersion: Version = "5.8.1"
 
 // InAppMessages and Location are separate library products in OneSignal-XCFramework
