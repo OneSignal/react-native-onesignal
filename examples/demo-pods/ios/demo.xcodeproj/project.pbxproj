@@ -65,7 +65,6 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		DE30C0F1A2B3C4D5E6F70001 /* demo.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = demo.xcconfig; sourceTree = SOURCE_ROOT; };
 		13B07F961A680F5B00A75B9A /* demo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = demo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = demo/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = demo/Info.plist; sourceTree = "<group>"; };
@@ -95,11 +94,12 @@
 		B20000000000000000000001 /* template-bookmark-icon.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = "template-bookmark-icon.png"; path = "demo/template-bookmark-icon.png"; sourceTree = "<group>"; };
 		B20000000000000000000002 /* template-share-icon.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = "template-share-icon.png"; path = "demo/template-share-icon.png"; sourceTree = "<group>"; };
 		BEFF24CDEE2A22243C2367DC /* SceneDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = demo/SceneDelegate.swift; sourceTree = "<group>"; };
+		DE30C0F1A2B3C4D5E6F70001 /* demo.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = demo.xcconfig; sourceTree = SOURCE_ROOT; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
-		F05F1E0000000000000000AA /* GoogleSansFlex-Regular.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = GoogleSansFlex-Regular.ttf; path = "../assets/fonts/GoogleSansFlex-Regular.ttf"; sourceTree = SOURCE_ROOT; };
-		F05F1E0100000000000000AA /* GoogleSansFlex-Medium.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = GoogleSansFlex-Medium.ttf; path = "../assets/fonts/GoogleSansFlex-Medium.ttf"; sourceTree = SOURCE_ROOT; };
-		F05F1E0200000000000000AA /* GoogleSansFlex-SemiBold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = GoogleSansFlex-SemiBold.ttf; path = "../assets/fonts/GoogleSansFlex-SemiBold.ttf"; sourceTree = SOURCE_ROOT; };
-		F05F1E0300000000000000AA /* GoogleSansFlex-Bold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = GoogleSansFlex-Bold.ttf; path = "../assets/fonts/GoogleSansFlex-Bold.ttf"; sourceTree = SOURCE_ROOT; };
+		F05F1E0000000000000000AA /* GoogleSansFlex-Regular.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "GoogleSansFlex-Regular.ttf"; path = "../assets/fonts/GoogleSansFlex-Regular.ttf"; sourceTree = SOURCE_ROOT; };
+		F05F1E0100000000000000AA /* GoogleSansFlex-Medium.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "GoogleSansFlex-Medium.ttf"; path = "../assets/fonts/GoogleSansFlex-Medium.ttf"; sourceTree = SOURCE_ROOT; };
+		F05F1E0200000000000000AA /* GoogleSansFlex-SemiBold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "GoogleSansFlex-SemiBold.ttf"; path = "../assets/fonts/GoogleSansFlex-SemiBold.ttf"; sourceTree = SOURCE_ROOT; };
+		F05F1E0300000000000000AA /* GoogleSansFlex-Bold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "GoogleSansFlex-Bold.ttf"; path = "../assets/fonts/GoogleSansFlex-Bold.ttf"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
