@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View } from 'react-native';
 
-import { AppColors, AppTextStyles, AppTheme, AppSpacing } from '../../theme';
+import { AppTheme } from '../../theme';
 import ActionButton from '../ActionButton';
+import CardKvRow from '../CardKvRow';
 import SectionCard from '../SectionCard';
 import ToggleRow from '../ToggleRow';
 
@@ -30,25 +31,19 @@ export default function PushSection({
   return (
     <SectionCard title="Push" onInfoTap={onInfoTap} sectionKey="push">
       <View style={AppTheme.card}>
-        <View style={styles.idRow}>
-          <Text style={styles.idLabel}>Push ID</Text>
-          <Text
-            style={styles.idValue}
-            numberOfLines={1}
-            ellipsizeMode="middle"
-            testID="push_id_value"
-          >
-            {pushSubscriptionId ?? '—'}
-          </Text>
-        </View>
-        <View style={styles.divider} />
-        <View style={styles.idRow}>
-          <Text style={styles.idLabel}>Status</Text>
-          <Text style={styles.statusValue} testID="push_subscription_status">
-            {isSubscribed ? 'Subscribed' : 'Unsubscribed'}
-          </Text>
-        </View>
-        <View style={styles.divider} />
+        <CardKvRow
+          label="Push ID"
+          value={pushSubscriptionId}
+          valueTestID="push_id_value"
+          copyable
+        />
+        <View style={AppTheme.divider} />
+        <CardKvRow
+          label="Status"
+          value={isSubscribed ? 'Subscribed' : 'Unsubscribed'}
+          valueTestID="push_subscription_status"
+        />
+        <View style={AppTheme.divider} />
         <ToggleRow
           label="Opted In"
           value={isPushEnabled}
@@ -58,43 +53,8 @@ export default function PushSection({
         />
       </View>
       {!hasNotificationPermission && (
-        <View style={styles.promptButtonWrap}>
-          <ActionButton label="PROMPT PUSH" onPress={onPromptPush} testID="prompt_push_button" />
-        </View>
+        <ActionButton label="Prompt Push" onPress={onPromptPush} testID="prompt_push_button" />
       )}
     </SectionCard>
   );
 }
-
-const styles = StyleSheet.create({
-  idRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  idLabel: {
-    ...AppTextStyles.bodyMedium,
-    color: AppColors.osGrey600,
-    minWidth: 60,
-  },
-  idValue: {
-    ...AppTextStyles.bodySmall,
-    color: AppColors.osGrey700,
-    flex: 1,
-    textAlign: 'right',
-    marginLeft: 8,
-    fontFamily: 'monospace',
-  },
-  statusValue: {
-    ...AppTextStyles.bodySmall,
-    color: AppColors.osGrey700,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: AppColors.osDivider,
-    marginVertical: 8,
-  },
-  promptButtonWrap: {
-    marginTop: AppSpacing.gap,
-  },
-});

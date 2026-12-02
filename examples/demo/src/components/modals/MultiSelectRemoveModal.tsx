@@ -1,9 +1,6 @@
 import React, { useState } from 'react';
-import { Modal, View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
-import Icon from 'react-native-vector-icons/MaterialIcons';
 
-import { AppColors, AppTextStyles, AppDialogStyles } from '../../theme';
-import DialogBackdrop from './DialogBackdrop';
+import Dialog, { ChoiceRow, cancelAction } from './Dialog';
 
 interface Props {
   visible: boolean;
@@ -34,83 +31,42 @@ export default function MultiSelectRemoveModal({
     });
   };
 
-  const handleConfirm = () => {
-    onConfirm([...selected]);
-    setSelected(new Set());
-    onClose();
-  };
-
   const handleClose = () => {
     setSelected(new Set());
     onClose();
   };
 
+  const handleConfirm = () => {
+    onConfirm([...selected]);
+    handleClose();
+  };
+
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>
-      <DialogBackdrop>
-        <View style={[AppDialogStyles.container, styles.containerMaxHeight]}>
-          <Text style={AppDialogStyles.title}>{title}</Text>
-          <ScrollView style={styles.scroll}>
-            {items.map(([key]) => {
-              const isChecked = selected.has(key);
-              return (
-                <TouchableOpacity
-                  key={key}
-                  style={styles.row}
-                  onPress={() => toggle(key)}
-                  testID={`remove_checkbox_${key}`}
-                >
-                  <Icon
-                    name={isChecked ? 'check-box' : 'check-box-outline-blank'}
-                    size={22}
-                    color={isChecked ? AppColors.osPrimary : AppColors.osGrey600}
-                  />
-                  <Text style={styles.itemKey}>{key}</Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-          <View style={AppDialogStyles.actions}>
-            <TouchableOpacity style={AppDialogStyles.actionBtn} onPress={handleClose}>
-              <Text style={AppDialogStyles.actionText}>Cancel</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={AppDialogStyles.actionBtn}
-              onPress={handleConfirm}
-              disabled={selected.size === 0}
-              testID="multiselect_confirm_button"
-            >
-              <Text
-                style={[
-                  AppDialogStyles.actionText,
-                  selected.size === 0 && AppDialogStyles.actionTextDisabled,
-                ]}
-              >
-                Remove ({selected.size})
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </DialogBackdrop>
-    </Modal>
+    <Dialog
+      visible={visible}
+      title={title}
+      onClose={handleClose}
+      scrollable
+      actions={[
+        cancelAction(handleClose),
+        {
+          label: `Remove (${selected.size})`,
+          onPress: handleConfirm,
+          disabled: selected.size === 0,
+          testID: 'multiselect_confirm_button',
+        },
+      ]}
+    >
+      {items.map(([key]) => (
+        <ChoiceRow
+          key={key}
+          kind="checkbox"
+          label={key}
+          selected={selected.has(key)}
+          onPress={() => toggle(key)}
+          testID={`remove_checkbox_${key}`}
+        />
+      ))}
+    </Dialog>
   );
 }
-
-const styles = StyleSheet.create({
-  containerMaxHeight: {
-    maxHeight: '70%',
-  },
-  scroll: {
-    maxHeight: 300,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 10,
-    gap: 12,
-  },
-  itemKey: {
-    ...AppTextStyles.bodyLarge,
-    color: '#212121',
-  },
-});

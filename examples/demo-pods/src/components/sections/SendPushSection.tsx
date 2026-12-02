@@ -25,28 +25,30 @@ export default function SendPushSection({
     <SectionCard title="Send Push Notification" onInfoTap={onInfoTap} sectionKey="send_push">
       <ButtonGrid>
         <ActionButton
-          label="SIMPLE"
+          label="Simple"
           onPress={() => onSendNotification(NotificationType.Simple)}
           testID="send_simple_button"
         />
         <ActionButton
-          label="WITH IMAGE"
+          label="With Image"
           onPress={() => onSendNotification(NotificationType.WithImage)}
           testID="send_image_button"
         />
         <ActionButton
-          label="WITH SOUND"
+          label="With Sound"
+          variant="secondary"
           onPress={() => onSendNotification(NotificationType.WithSound)}
           testID="send_sound_button"
         />
         <ActionButton
-          label="CUSTOM"
+          label="Custom"
+          variant="secondary"
           onPress={() => setCustomOpen(true)}
           testID="send_custom_button"
         />
         <ActionButton
-          label="CLEAR ALL"
-          variant="outlined"
+          label="Clear All"
+          variant="secondary"
           onPress={onClearAll}
           testID="clear_all_button"
         />

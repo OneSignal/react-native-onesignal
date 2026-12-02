@@ -12,7 +12,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 
-import { AppColors, AppTextStyles } from '../theme';
+import { AppColors, AppTextStyles, font } from '../theme';
 
 export interface DropdownOption {
   label: string;
@@ -117,12 +117,9 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 16,
   },
-  itemLabel: {
-    ...AppTextStyles.bodyLarge,
-    color: '#212121',
-  },
+  itemLabel: AppTextStyles.bodyLarge,
   itemLabelSelected: {
+    ...font('semibold'),
     color: AppColors.osPrimary,
-    fontWeight: '500',
   },
 });

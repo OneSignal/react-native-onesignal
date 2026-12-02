@@ -81,6 +81,10 @@
 	<array>
 		<string>MaterialIcons.ttf</string>
 		<string>MaterialCommunityIcons.ttf</string>
+		<string>GoogleSansFlex-Regular.ttf</string>
+		<string>GoogleSansFlex-Medium.ttf</string>
+		<string>GoogleSansFlex-SemiBold.ttf</string>
+		<string>GoogleSansFlex-Bold.ttf</string>
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>

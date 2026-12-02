@@ -16,7 +16,7 @@ export default function CustomEventsSection({ onTrackEvent, onInfoTap }: Props) 
 
   return (
     <SectionCard title="Custom Events" onInfoTap={onInfoTap} sectionKey="custom_events">
-      <ActionButton label="TRACK EVENT" onPress={() => setOpen(true)} testID="track_event_button" />
+      <ActionButton label="Track Event" onPress={() => setOpen(true)} testID="track_event_button" />
       <TrackEventModal
         visible={open}
         onConfirm={(name, properties) => {

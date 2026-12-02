@@ -10,14 +10,21 @@ interface Props {
   onInfoTap?: () => void;
 }
 
+const PRIMARY_TYPES = new Set([
+  InAppMessageType.TopBanner,
+  InAppMessageType.CenterModal,
+  InAppMessageType.BottomBanner,
+  InAppMessageType.FullScreen,
+]);
+
 const IAM_TYPES: InAppMessageType[] = [
   InAppMessageType.TopBanner,
-  InAppMessageType.BottomBanner,
   InAppMessageType.CenterModal,
-  InAppMessageType.Html,
+  InAppMessageType.BottomBanner,
   InAppMessageType.FullScreen,
-  InAppMessageType.FullBleed,
   InAppMessageType.Carousel,
+  InAppMessageType.Html,
+  InAppMessageType.FullBleed,
   InAppMessageType.CarouselBleed,
 ];
 
@@ -29,6 +36,7 @@ export default function SendIamSection({ onSendIam, onInfoTap }: Props) {
           <ActionButton
             key={type}
             label={iamTypeLabel[type]}
+            variant={PRIMARY_TYPES.has(type) ? 'primary' : 'secondary'}
             onPress={() => onSendIam(type)}
             testID={`send_iam_${type}_button`}
           />

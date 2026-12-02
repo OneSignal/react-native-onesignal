@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
-import { View, StyleSheet } from 'react-native';
 
-import { AppTheme, AppSpacing } from '../../theme';
 import ActionButton from '../ActionButton';
 import ButtonGrid from '../ButtonGrid';
-import { PairList, EmptyState, LoadingState } from '../ListWidgets';
+import { PairList } from '../ListWidgets';
 import MultiPairInputModal from '../modals/MultiPairInputModal';
 import MultiSelectRemoveModal from '../modals/MultiSelectRemoveModal';
 import PairInputModal from '../modals/PairInputModal';
@@ -33,36 +31,26 @@ export default function TagsSection({
 
   return (
     <SectionCard title="Tags" onInfoTap={onInfoTap} sectionKey="tags">
-      {tags.length === 0 ? (
-        <View style={[AppTheme.card, styles.listCard]}>
-          {loading ? (
-            <LoadingState testID="tags_loading" />
-          ) : (
-            <EmptyState message="No tags added" testID="tags_empty" />
-          )}
-        </View>
-      ) : (
-        <View style={styles.listCard}>
-          <PairList
-            items={tags}
-            layout="stacked"
-            onDelete={(key) => onRemoveSelected([key])}
-            sectionKey="tags"
-          />
-        </View>
-      )}
+      <PairList
+        items={tags}
+        emptyMessage="No tags added"
+        loading={loading}
+        onDelete={(key) => onRemoveSelected([key])}
+        sectionKey="tags"
+      />
       <ButtonGrid>
-        <ActionButton label="ADD TAG" onPress={() => setAddOpen(true)} testID="add_tag_button" />
+        <ActionButton label="Add Tag" onPress={() => setAddOpen(true)} testID="add_tag_button" />
         <ActionButton
-          label="ADD TAGS"
+          label="Add Tags"
+          variant="secondary"
           onPress={() => setAddMultipleOpen(true)}
           testID="add_multiple_tags_button"
         />
         {tags.length > 0 && (
           <ActionButton
-            label="REMOVE TAGS"
+            label="Remove Tags"
             onPress={() => setRemoveOpen(true)}
-            variant="outlined"
+            variant="secondary"
             testID="remove_tags_button"
           />
         )}
@@ -93,9 +81,3 @@ export default function TagsSection({
     </SectionCard>
   );
 }
-
-const styles = StyleSheet.create({
-  listCard: {
-    marginBottom: AppSpacing.gap,
-  },
-});

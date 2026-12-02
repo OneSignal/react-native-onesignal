@@ -11,7 +11,7 @@ import { OneSignalProvider } from './src/hooks/useOneSignal';
 import HomeScreen from './src/screens/HomeScreen';
 import SecondaryScreen from './src/screens/SecondaryScreen';
 import TooltipHelper from './src/services/TooltipHelper';
-import { AppColors } from './src/theme';
+import { AppColors, AppTextStyles } from './src/theme';
 
 const Stack = createNativeStackNavigator();
 
@@ -46,7 +46,7 @@ function App() {
               <Stack.Screen
                 name="Secondary"
                 component={SecondaryScreen}
-                options={{ title: 'Secondary Activity' }}
+                options={{ title: 'Secondary Screen' }}
               />
             </Stack.Navigator>
           </NavigationContainer>
@@ -62,11 +62,10 @@ const headerStyles = StyleSheet.create({
     alignItems: 'center',
   },
   logo: {
-    marginRight: 6,
+    marginRight: 8,
   },
   subtitle: {
-    fontSize: 14,
-    fontWeight: '400',
+    ...AppTextStyles.bodyLarge,
     color: AppColors.white,
   },
 });

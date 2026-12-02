@@ -1,10 +1,15 @@
 import React, { useState } from 'react';
-import { Modal, View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import { View } from 'react-native';
 
-import { AppColors, AppTextStyles, AppDialogStyles, AppInputProps } from '../../theme';
-import DialogBackdrop from './DialogBackdrop';
+import Dialog, { ChoiceRow, DialogInput, cancelAction } from './Dialog';
 
 type OutcomeType = 'normal' | 'unique' | 'withValue';
+
+const OUTCOME_TYPES: { type: OutcomeType; label: string; testID: string }[] = [
+  { type: 'normal', label: 'Normal Outcome', testID: 'outcome_type_normal_radio' },
+  { type: 'unique', label: 'Unique Outcome', testID: 'outcome_type_unique_radio' },
+  { type: 'withValue', label: 'Outcome with Value', testID: 'outcome_type_value_radio' },
+];
 
 interface Props {
   visible: boolean;
@@ -27,7 +32,15 @@ export default function OutcomeModal({
 
   const numericValue = Number(value);
   const canSubmit =
-    name.trim() && (outcomeType !== 'withValue' || (value.trim() && Number.isFinite(numericValue)));
+    !!name.trim() &&
+    (outcomeType !== 'withValue' || (!!value.trim() && Number.isFinite(numericValue)));
+
+  const handleClose = () => {
+    setName('');
+    setValue('');
+    setOutcomeType('normal');
+    onClose();
+  };
 
   const handleSend = () => {
     if (!canSubmit) {
@@ -47,117 +60,49 @@ export default function OutcomeModal({
     handleClose();
   };
 
-  const handleClose = () => {
-    setName('');
-    setValue('');
-    setOutcomeType('normal');
-    onClose();
-  };
-
-  const RadioOption = ({
-    type,
-    label,
-    testID,
-  }: {
-    type: OutcomeType;
-    label: string;
-    testID: string;
-  }) => (
-    <TouchableOpacity style={styles.radioRow} onPress={() => setOutcomeType(type)} testID={testID}>
-      <View style={styles.radioOuter}>
-        {outcomeType === type && <View style={styles.radioInner} />}
-      </View>
-      <Text style={styles.radioLabel}>{label}</Text>
-    </TouchableOpacity>
-  );
-
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>
-      <DialogBackdrop>
-        <View style={AppDialogStyles.container}>
-          <Text style={AppDialogStyles.title}>Send Outcome</Text>
-          <RadioOption type="normal" label="Normal Outcome" testID="outcome_type_normal_radio" />
-          <RadioOption type="unique" label="Unique Outcome" testID="outcome_type_unique_radio" />
-          <RadioOption
-            type="withValue"
-            label="Outcome with Value"
-            testID="outcome_type_value_radio"
+    <Dialog
+      visible={visible}
+      title="Send Outcome"
+      onClose={handleClose}
+      actions={[
+        cancelAction(handleClose),
+        {
+          label: 'Send',
+          onPress: handleSend,
+          disabled: !canSubmit,
+          testID: 'outcome_send_button',
+        },
+      ]}
+    >
+      <View>
+        {OUTCOME_TYPES.map(({ type, label, testID }) => (
+          <ChoiceRow
+            key={type}
+            kind="radio"
+            label={label}
+            selected={outcomeType === type}
+            onPress={() => setOutcomeType(type)}
+            testID={testID}
           />
-          <TextInput
-            style={[AppDialogStyles.input, styles.inputSpacing]}
-            placeholder="Name"
-            placeholderTextColor={AppColors.osGrey600}
-            value={name}
-            onChangeText={setName}
-            autoFocus
-            {...AppInputProps}
-            testID="outcome_name_input"
-          />
-          {outcomeType === 'withValue' && (
-            <TextInput
-              style={[AppDialogStyles.input, styles.inputSpacing]}
-              placeholder="Value"
-              placeholderTextColor={AppColors.osGrey600}
-              value={value}
-              onChangeText={setValue}
-              keyboardType="numeric"
-              {...AppInputProps}
-              testID="outcome_value_input"
-            />
-          )}
-          <View style={AppDialogStyles.actions}>
-            <TouchableOpacity style={AppDialogStyles.actionBtn} onPress={handleClose}>
-              <Text style={AppDialogStyles.actionText}>Cancel</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={AppDialogStyles.actionBtn}
-              onPress={handleSend}
-              disabled={!canSubmit}
-              testID="outcome_send_button"
-            >
-              <Text
-                style={[
-                  AppDialogStyles.actionText,
-                  !canSubmit && AppDialogStyles.actionTextDisabled,
-                ]}
-              >
-                Send
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </DialogBackdrop>
-    </Modal>
+        ))}
+      </View>
+      <DialogInput
+        placeholder="Name"
+        value={name}
+        onChangeText={setName}
+        autoFocus
+        testID="outcome_name_input"
+      />
+      {outcomeType === 'withValue' && (
+        <DialogInput
+          placeholder="Value"
+          value={value}
+          onChangeText={setValue}
+          keyboardType="numeric"
+          testID="outcome_value_input"
+        />
+      )}
+    </Dialog>
   );
 }
-
-const styles = StyleSheet.create({
-  radioRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 8,
-    gap: 10,
-  },
-  radioOuter: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: AppColors.osPrimary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  radioInner: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: AppColors.osPrimary,
-  },
-  radioLabel: {
-    ...AppTextStyles.bodyLarge,
-    color: '#212121',
-  },
-  inputSpacing: {
-    marginTop: 12,
-  },
-});

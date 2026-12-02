@@ -1,77 +1,68 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
-import { AppColors, AppTextStyles, AppTheme } from '../theme';
+import { AppColors, AppTextStyles, AppTheme, font } from '../theme';
 
-// PairItem
+const REMOVE_ICON_SIZE = 16;
+const MIN_TOUCH_TARGET = 48;
+
+function RemoveButton({ onPress, testID }: { onPress: () => void; testID?: string }) {
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      style={styles.removeButton}
+      accessibilityRole="button"
+      accessibilityLabel="Remove"
+      testID={testID}
+    >
+      <Icon name="close" size={REMOVE_ICON_SIZE} color={AppColors.osGrey600} />
+    </TouchableOpacity>
+  );
+}
+
+// 5 above and 1 below: the row above ends in descender space and the row below starts with
+// ascender space, so this split reads as even.
+function ListDivider() {
+  return <View style={styles.divider} />;
+}
+
 interface PairItemProps {
   itemKey: string;
   itemValue: string;
-  layout?: 'inline' | 'stacked';
   onDelete?: () => void;
   sectionKey?: string;
 }
 
-export function PairItem({
-  itemKey,
-  itemValue,
-  layout = 'inline',
-  onDelete,
-  sectionKey,
-}: PairItemProps) {
+export function PairItem({ itemKey, itemValue, onDelete, sectionKey }: PairItemProps) {
   return (
-    <View style={styles.pairRow}>
-      {layout === 'stacked' ? (
-        <View style={styles.pairStackedContent}>
-          <Text
-            style={styles.pairStackedKey}
-            numberOfLines={1}
-            testID={sectionKey ? `${sectionKey}_pair_key_${itemKey}` : undefined}
-          >
-            {itemKey}
-          </Text>
-          <Text
-            style={styles.pairStackedValue}
-            numberOfLines={1}
-            testID={sectionKey ? `${sectionKey}_pair_value_${itemKey}` : undefined}
-          >
-            {itemValue}
-          </Text>
-        </View>
-      ) : (
-        <>
-          <Text
-            style={styles.pairKey}
-            numberOfLines={1}
-            testID={sectionKey ? `${sectionKey}_pair_key_${itemKey}` : undefined}
-          >
-            {itemKey}
-          </Text>
-          <Text style={styles.pairSeparator}>|</Text>
-          <Text
-            style={styles.pairValue}
-            numberOfLines={1}
-            testID={sectionKey ? `${sectionKey}_pair_value_${itemKey}` : undefined}
-          >
-            {itemValue}
-          </Text>
-        </>
-      )}
-      {onDelete && (
-        <TouchableOpacity
-          onPress={onDelete}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          testID={sectionKey ? `${sectionKey}_remove_${itemKey}` : undefined}
+    <View style={styles.row}>
+      <View style={styles.content}>
+        <Text
+          style={AppTextStyles.rowLabel}
+          numberOfLines={1}
+          testID={sectionKey ? `${sectionKey}_pair_key_${itemKey}` : undefined}
         >
-          <Icon name="close" size={18} color={AppColors.osPrimary} />
-        </TouchableOpacity>
+          {itemKey}
+        </Text>
+        <Text
+          style={AppTextStyles.bodySmall}
+          numberOfLines={1}
+          testID={sectionKey ? `${sectionKey}_pair_value_${itemKey}` : undefined}
+        >
+          {itemValue}
+        </Text>
+      </View>
+      {onDelete && (
+        <RemoveButton
+          onPress={onDelete}
+          testID={sectionKey ? `${sectionKey}_remove_${itemKey}` : undefined}
+        />
       )}
     </View>
   );
 }
 
-// SingleItem
 interface SingleItemProps {
   value: string;
   onDelete?: () => void;
@@ -80,36 +71,27 @@ interface SingleItemProps {
 
 export function SingleItem({ value, onDelete, sectionKey }: SingleItemProps) {
   return (
-    <View style={styles.singleRow}>
+    <View style={styles.row}>
       <Text
-        style={styles.singleValue}
+        style={[AppTextStyles.bodyMedium, styles.content]}
         numberOfLines={1}
         testID={sectionKey ? `${sectionKey}_value_${value}` : undefined}
       >
         {value}
       </Text>
       {onDelete && (
-        <TouchableOpacity
+        <RemoveButton
           onPress={onDelete}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           testID={sectionKey ? `${sectionKey}_remove_${value}` : undefined}
-        >
-          <Icon name="close" size={18} color={AppColors.osPrimary} />
-        </TouchableOpacity>
+        />
       )}
     </View>
   );
 }
 
-// EmptyState
-interface EmptyStateProps {
-  message: string;
-  testID?: string;
-}
-
-export function EmptyState({ message, testID }: EmptyStateProps) {
+export function EmptyState({ message, testID }: { message: string; testID?: string }) {
   return (
-    <View style={styles.emptyContainer}>
+    <View style={styles.stateSlot}>
       <Text style={styles.emptyText} testID={testID}>
         {message}
       </Text>
@@ -117,60 +99,49 @@ export function EmptyState({ message, testID }: EmptyStateProps) {
   );
 }
 
-// LoadingState - shown inside a list area while data is being fetched
-interface LoadingStateProps {
-  testID?: string;
-}
-
-export function LoadingState({ testID }: LoadingStateProps) {
+export function LoadingState({ testID }: { testID?: string }) {
   return (
-    <View style={styles.emptyContainer} testID={testID}>
+    <View style={styles.stateSlot} testID={testID}>
       <ActivityIndicator size="small" color={AppColors.osPrimary} />
     </View>
   );
 }
 
-// PairList (simple, no collapse)
 interface PairListProps {
   items: [string, string][];
-  layout?: 'inline' | 'stacked';
+  emptyMessage: string;
+  loading?: boolean;
   onDelete?: (key: string) => void;
-  filterKeys?: string[];
-  sectionKey?: string;
+  sectionKey: string;
 }
 
-export function PairList({
-  items,
-  layout = 'inline',
-  onDelete,
-  filterKeys,
-  sectionKey,
-}: PairListProps) {
-  const filtered = filterKeys ? items.filter(([k]) => !filterKeys.includes(k)) : items;
-
-  if (filtered.length === 0) {
-    return null;
-  }
-
+/** Stacked key/value list in a card, with the empty and loading states in the same slot. */
+export function PairList({ items, emptyMessage, loading, onDelete, sectionKey }: PairListProps) {
   return (
     <View style={AppTheme.card}>
-      {filtered.map(([k, v], idx) => (
-        <React.Fragment key={k}>
-          {idx > 0 && <View style={styles.divider} />}
-          <PairItem
-            itemKey={k}
-            itemValue={v}
-            layout={layout}
-            onDelete={onDelete ? () => onDelete(k) : undefined}
-            sectionKey={sectionKey}
-          />
-        </React.Fragment>
-      ))}
+      {items.length === 0 ? (
+        loading ? (
+          <LoadingState testID={`${sectionKey}_loading`} />
+        ) : (
+          <EmptyState message={emptyMessage} testID={`${sectionKey}_empty`} />
+        )
+      ) : (
+        items.map(([k, v], idx) => (
+          <React.Fragment key={k}>
+            {idx > 0 && <ListDivider />}
+            <PairItem
+              itemKey={k}
+              itemValue={v}
+              onDelete={onDelete ? () => onDelete(k) : undefined}
+              sectionKey={sectionKey}
+            />
+          </React.Fragment>
+        ))
+      )}
     </View>
   );
 }
 
-// CollapsibleList - single items with collapse
 const COLLAPSE_THRESHOLD = 5;
 
 interface CollapsibleSingleListProps {
@@ -212,7 +183,7 @@ export function CollapsibleSingleList({
     <View style={AppTheme.card}>
       {displayItems.map((item, idx) => (
         <React.Fragment key={item}>
-          {idx > 0 && <View style={styles.divider} />}
+          {idx > 0 && <ListDivider />}
           <SingleItem
             value={item}
             onDelete={onDelete ? () => onDelete(item) : undefined}
@@ -221,7 +192,7 @@ export function CollapsibleSingleList({
         </React.Fragment>
       ))}
       {!showAll && hiddenCount > 0 && (
-        <TouchableOpacity onPress={() => setExpanded(true)} style={styles.moreButton}>
+        <TouchableOpacity onPress={() => setExpanded(true)}>
           <Text style={styles.moreText}>{hiddenCount} more</Text>
         </TouchableOpacity>
       )}
@@ -229,72 +200,45 @@ export function CollapsibleSingleList({
   );
 }
 
+// Negative margins shrink the 48 target's layout size to the 16 glyph so rows stay compact
+// and the glyph lines up with the card edge.
+const REMOVE_INSET = (MIN_TOUCH_TARGET - REMOVE_ICON_SIZE) / 2;
+
 const styles = StyleSheet.create({
-  pairRow: {
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 4,
-    paddingHorizontal: 4,
+    gap: 12,
   },
-  pairStackedContent: {
+  content: {
     flex: 1,
-    marginRight: 8,
   },
-  pairStackedKey: {
-    ...AppTextStyles.bodyMedium,
-    marginBottom: 2,
-  },
-  pairStackedValue: {
-    ...AppTextStyles.bodySmall,
-    color: AppColors.osGrey600,
-  },
-  pairKey: {
-    ...AppTextStyles.bodyMedium,
-    flex: 1,
-    color: AppColors.osGrey600,
-  },
-  pairSeparator: {
-    fontSize: 14,
-    color: AppColors.osDivider,
-    marginHorizontal: 8,
-  },
-  pairValue: {
-    ...AppTextStyles.bodyMedium,
-    flex: 1,
-    color: AppColors.osGrey700,
-    textAlign: 'right',
-    marginRight: 8,
-  },
-  singleRow: {
-    flexDirection: 'row',
+  removeButton: {
+    width: MIN_TOUCH_TARGET,
+    height: MIN_TOUCH_TARGET,
     alignItems: 'center',
-    paddingVertical: 4,
-    paddingHorizontal: 4,
-  },
-  singleValue: {
-    ...AppTextStyles.bodyMedium,
-    flex: 1,
-    color: AppColors.osGrey700,
-  },
-  emptyContainer: {
-    paddingVertical: 12,
-    alignItems: 'center',
-  },
-  emptyText: {
-    ...AppTextStyles.bodyMedium,
-    color: AppColors.osGrey600,
+    justifyContent: 'center',
+    margin: -REMOVE_INSET,
   },
   divider: {
     height: 1,
     backgroundColor: AppColors.osDivider,
+    marginTop: 5,
+    marginBottom: 1,
   },
-  moreButton: {
-    paddingVertical: 4,
+  stateSlot: {
+    height: 20,
     alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emptyText: {
+    ...AppTextStyles.bodySmall,
+    color: AppColors.osGrey500,
   },
   moreText: {
+    ...font('medium'),
     fontSize: 14,
     color: AppColors.osPrimary,
-    fontWeight: '500',
+    paddingVertical: 4,
   },
 });

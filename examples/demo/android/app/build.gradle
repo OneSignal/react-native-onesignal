@@ -138,6 +138,17 @@ android {
 
 apply from: "../../node_modules/react-native-vector-icons/fonts.gradle"
 
+// The demo font lives in assets/fonts, shared with the iOS target. RN on Android loads
+// custom fonts from the APK's assets/fonts folder by file name.
+def demoFontsDir = layout.buildDirectory.dir("generated/demoFonts")
+def copyDemoFonts = tasks.register("copyDemoFonts", Copy) {
+    from "../../assets/fonts"
+    include "*.ttf"
+    into demoFontsDir.map { it.dir("fonts") }
+}
+android.sourceSets.main.assets.srcDirs += demoFontsDir
+preBuild.dependsOn copyDemoFonts
+
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")

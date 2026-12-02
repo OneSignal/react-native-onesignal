@@ -1,10 +1,21 @@
 import type { FC, ReactNode } from 'react';
 import { createContext, useCallback, useContext } from 'react';
-import Toast from 'react-native-toast-message';
+import { StyleSheet, Text, View } from 'react-native';
+import Toast, { type ToastConfig } from 'react-native-toast-message';
+
+import { AppColors, font } from '../theme';
 
 const TOAST_DURATION_MS = 3000;
 
 type ShowSnackbar = (message: string) => void;
+
+const toastConfig: ToastConfig = {
+  info: ({ text1 }) => (
+    <View style={styles.snackbar}>
+      <Text style={styles.text}>{text1}</Text>
+    </View>
+  ),
+};
 
 const ToastContext = createContext<ShowSnackbar | null>(null);
 
@@ -23,7 +34,7 @@ export const ToastProvider: FC<ToastProviderProps> = ({ children }) => {
   return (
     <ToastContext.Provider value={showSnackbar}>
       {children}
-      <Toast position="bottom" bottomOffset={20} />
+      <Toast config={toastConfig} position="bottom" bottomOffset={20} />
     </ToastContext.Provider>
   );
 };
@@ -35,3 +46,18 @@ export function useSnackbar(): ShowSnackbar {
   }
   return ctx;
 }
+
+const styles = StyleSheet.create({
+  snackbar: {
+    width: '92%',
+    backgroundColor: AppColors.osInk,
+    borderRadius: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+  },
+  text: {
+    ...font(),
+    color: AppColors.white,
+    fontSize: 14,
+  },
+});

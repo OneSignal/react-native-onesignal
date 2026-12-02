@@ -18,6 +18,10 @@
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
 		94F7C9B714A718310DA6BE9C /* ReactHeaders in Frameworks */ = {isa = PBXBuildFile; productRef = 512EBECF5434FD7A6AF7C967 /* ReactHeaders */; };
 		971317A7133E69F342A69D73 /* MaterialCommunityIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F0AB64AE62938C7016FF5D5D /* MaterialCommunityIcons.ttf */; };
+		F05F1E0000000000000000BB /* GoogleSansFlex-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F05F1E0000000000000000AA /* GoogleSansFlex-Regular.ttf */; };
+		F05F1E0100000000000000BB /* GoogleSansFlex-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F05F1E0100000000000000AA /* GoogleSansFlex-Medium.ttf */; };
+		F05F1E0200000000000000BB /* GoogleSansFlex-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F05F1E0200000000000000AA /* GoogleSansFlex-SemiBold.ttf */; };
+		F05F1E0300000000000000BB /* GoogleSansFlex-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F05F1E0300000000000000AA /* GoogleSansFlex-Bold.ttf */; };
 		A10000000000000000000001 /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* NotificationService.swift */; };
 		A10000000000000000000002 /* OneSignalWidgetLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* OneSignalWidgetLiveActivity.swift */; };
 		A10000000000000000000003 /* OneSignalWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* OneSignalWidgetBundle.swift */; };
@@ -92,6 +96,10 @@
 		B20000000000000000000002 /* template-share-icon.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = "template-share-icon.png"; path = "demo/template-share-icon.png"; sourceTree = "<group>"; };
 		BEFF24CDEE2A22243C2367DC /* SceneDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = demo/SceneDelegate.swift; sourceTree = "<group>"; };
 		F0AB64AE62938C7016FF5D5D /* MaterialCommunityIcons.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = MaterialCommunityIcons.ttf; path = "../node_modules/react-native-vector-icons/Fonts/MaterialCommunityIcons.ttf"; sourceTree = SOURCE_ROOT; };
+		F05F1E0000000000000000AA /* GoogleSansFlex-Regular.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = GoogleSansFlex-Regular.ttf; path = "../assets/fonts/GoogleSansFlex-Regular.ttf"; sourceTree = SOURCE_ROOT; };
+		F05F1E0100000000000000AA /* GoogleSansFlex-Medium.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = GoogleSansFlex-Medium.ttf; path = "../assets/fonts/GoogleSansFlex-Medium.ttf"; sourceTree = SOURCE_ROOT; };
+		F05F1E0200000000000000AA /* GoogleSansFlex-SemiBold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = GoogleSansFlex-SemiBold.ttf; path = "../assets/fonts/GoogleSansFlex-SemiBold.ttf"; sourceTree = SOURCE_ROOT; };
+		F05F1E0300000000000000AA /* GoogleSansFlex-Bold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = GoogleSansFlex-Bold.ttf; path = "../assets/fonts/GoogleSansFlex-Bold.ttf"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -194,6 +202,10 @@
 			children = (
 				A3553ED0BBFEB56A1CCFC2E4 /* MaterialIcons.ttf */,
 				F0AB64AE62938C7016FF5D5D /* MaterialCommunityIcons.ttf */,
+				F05F1E0000000000000000AA /* GoogleSansFlex-Regular.ttf */,
+				F05F1E0100000000000000AA /* GoogleSansFlex-Medium.ttf */,
+				F05F1E0200000000000000AA /* GoogleSansFlex-SemiBold.ttf */,
+				F05F1E0300000000000000AA /* GoogleSansFlex-Bold.ttf */,
 			);
 			name = Fonts;
 			sourceTree = "<group>";
@@ -349,6 +361,10 @@
 				B10000000000000000000002 /* template-share-icon.png in Resources */,
 				CA43A77D745E0E4B4935506E /* MaterialIcons.ttf in Resources */,
 				971317A7133E69F342A69D73 /* MaterialCommunityIcons.ttf in Resources */,
+				F05F1E0000000000000000BB /* GoogleSansFlex-Regular.ttf in Resources */,
+				F05F1E0100000000000000BB /* GoogleSansFlex-Medium.ttf in Resources */,
+				F05F1E0200000000000000BB /* GoogleSansFlex-SemiBold.ttf in Resources */,
+				F05F1E0300000000000000BB /* GoogleSansFlex-Bold.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

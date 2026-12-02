@@ -21,6 +21,6 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    columnGap: AppSpacing.gap,
+    gap: AppSpacing.gap,
   },
 });

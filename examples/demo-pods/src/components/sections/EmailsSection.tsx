@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
-import { View, StyleSheet } from 'react-native';
 
-import { AppSpacing } from '../../theme';
 import ActionButton from '../ActionButton';
 import { CollapsibleSingleList } from '../ListWidgets';
 import SingleInputModal from '../modals/SingleInputModal';
@@ -26,16 +24,14 @@ export default function EmailsSection({
 
   return (
     <SectionCard title="Emails" onInfoTap={onInfoTap} sectionKey="emails">
-      <View style={styles.listCard}>
-        <CollapsibleSingleList
-          items={emails}
-          onDelete={onRemove}
-          emptyMessage="No emails added"
-          loading={loading}
-          sectionKey="emails"
-        />
-      </View>
-      <ActionButton label="ADD EMAIL" onPress={() => setAddOpen(true)} testID="add_email_button" />
+      <CollapsibleSingleList
+        items={emails}
+        onDelete={onRemove}
+        emptyMessage="No emails added"
+        loading={loading}
+        sectionKey="emails"
+      />
+      <ActionButton label="Add Email" onPress={() => setAddOpen(true)} testID="add_email_button" />
       <SingleInputModal
         visible={addOpen}
         title="Add Email"
@@ -48,9 +44,3 @@ export default function EmailsSection({
     </SectionCard>
   );
 }
-
-const styles = StyleSheet.create({
-  listCard: {
-    marginBottom: AppSpacing.gap,
-  },
-});
