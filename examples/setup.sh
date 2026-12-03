@@ -41,9 +41,15 @@ else
 fi
 
 tarball_hash=$(shasum "$TARBALL" | awk '{print $1}')
+stamp_value() {
+  local deps_hash
+  deps_hash=$(shasum "$DEMO_DIR/package.json" "$DEMO_DIR/bun.lock" | shasum | awk '{print $1}')
+  echo "${tarball_hash}-${deps_hash}"
+}
+
 if [ -d "$INSTALLED_DIR" ] \
    && [ -f "$INSTALL_STAMP" ] \
-   && [ "$(cat "$INSTALL_STAMP")" = "$tarball_hash" ]; then
+   && [ "$(cat "$INSTALL_STAMP")" = "$(stamp_value)" ]; then
   echo "Demo already has this SDK package; skipping reinstall."
   exit 0
 fi
@@ -52,4 +58,4 @@ cd "$DEMO_DIR"
 echo "Installing updated SDK package in demo..."
 vp remove react-native-onesignal 2>/dev/null || true
 vp install file:../../react-native-onesignal.tgz
-echo "$tarball_hash" > "$INSTALL_STAMP"
+stamp_value > "$INSTALL_STAMP"
