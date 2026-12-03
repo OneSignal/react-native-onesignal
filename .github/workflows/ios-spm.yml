@@ -21,6 +21,8 @@ concurrency:
 
 jobs:
   build-demo:
+    # Release PRs already build the demo for iOS in e2e.yml.
+    if: ${{ !startsWith(github.head_ref, 'rel/') }}
     runs-on: macos-latest
     steps:
       - name: Checkout

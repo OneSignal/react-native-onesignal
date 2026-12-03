@@ -218,18 +218,12 @@ jobs:
       - name: Refresh demo lockfiles
         run: |
           # Runs after all version edits so the repacked SDK tarball reflects
-          # the new release. setup always runs because every version bump
-          # changes the tarball integrity recorded in the demo bun.lock.
-          for DEMO in examples/demo examples/demo-pods; do
+          # the new release. Every version bump changes the tarball integrity
+          # recorded in each demo bun.lock.
+          for DEMO in examples/demo examples/demo-no-location; do
             (cd "$DEMO" && vp run setup)
             echo "✓ Refreshed ${DEMO}/bun.lock"
           done
-
-          # demo resolves OneSignal-XCFramework through Package.swift, so only
-          # demo-pods has a Podfile.lock to refresh. Its OneSignalXCFramework pin stays
-          # fixed because CocoaPods trunk is read-only.
-          (cd examples/demo-pods/ios && pod install)
-          echo "✓ Refreshed examples/demo-pods/ios/Podfile.lock"
 
           # Only commit if there are changes
           git add -A
