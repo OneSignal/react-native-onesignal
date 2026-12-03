@@ -1,4 +1,3 @@
-import type { NativeModule } from 'react-native';
 import { beforeEach, describe, expect, test, vi, type MockInstance } from 'vite-plus/test';
 
 import { IOS_NULL_SENTINEL } from './constants/internal';
@@ -47,14 +46,14 @@ describe('helpers', () => {
 
   describe('isNativeModuleLoaded', () => {
     test.each([
-      { description: 'null', value: null as unknown as NativeModule },
+      { description: 'null', value: null as unknown as object },
       {
         description: 'undefined',
-        value: undefined as unknown as NativeModule,
+        value: undefined as unknown as object,
       },
     ])(
       'should return false and log error when module is $description',
-      ({ value }: { description: string; value: NativeModule }) => {
+      ({ value }: { description: string; value: object | null | undefined }) => {
         const result = isNativeModuleLoaded(value);
 
         expect(result).toBe(false);
@@ -66,7 +65,7 @@ describe('helpers', () => {
     );
 
     test('should return true when module is loaded', () => {
-      const result = isNativeModuleLoaded({} as NativeModule);
+      const result = isNativeModuleLoaded({});
       expect(result).toBe(true);
     });
   });

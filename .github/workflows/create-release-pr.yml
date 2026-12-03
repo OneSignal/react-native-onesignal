@@ -219,9 +219,11 @@ jobs:
         run: |
           # Runs after all version edits so the repacked SDK tarball reflects
           # the new release. Every version bump changes the tarball integrity
-          # recorded in the demo bun.lock.
-          (cd examples/demo && vp run setup)
-          echo "✓ Refreshed examples/demo/bun.lock"
+          # recorded in each demo bun.lock.
+          for DEMO in examples/demo examples/demo-no-location; do
+            (cd "$DEMO" && vp run setup)
+            echo "✓ Refreshed ${DEMO}/bun.lock"
+          done
 
           # Only commit if there are changes
           git add -A
