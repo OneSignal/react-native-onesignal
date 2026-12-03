@@ -62,7 +62,7 @@ Package scripts (`examples/demo/package.json`):
     "clean:ios": "rm -rf ios/build",
     "start": "react-native start"
   },
-  "packageManager": "bun@1.3.13"
+  "packageManager": "bun@1.4.5"
 }
 ```
 

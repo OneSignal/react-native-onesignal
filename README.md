@@ -34,14 +34,16 @@ See the [Setup Guide](https://documentation.onesignal.com/docs/react-native-sdk-
 
 #### Swift Package Manager (iOS)
 
-Starting with `6.0.0`, the plugin supports iOS only through React Native's Swift Package Manager mode (React Native `0.88` and later). CocoaPods is no longer supported, because CocoaPods trunk became read-only on December 2, 2026 and new OneSignal iOS SDK versions are no longer published there. Running `pod install` with this package fails with a message pointing here.
+Starting with `6.0.0`, the plugin supports iOS only through React Native's Swift Package Manager mode (React Native `0.88` and later). CocoaPods is no longer supported, because CocoaPods trunk is read-only as of December 2, 2026 and new OneSignal iOS SDK versions are no longer published there. Running `pod install` with this package fails with a message pointing here.
 
 In SPM mode the plugin is the Swift package `ReactNativeOneSignal`, which brings in `OneSignal-XCFramework`. Run `npx react-native spm add` (or `npx react-native spm update` if SPM is already set up) after installing.
 
 To migrate an existing CocoaPods app:
 
 1. Upgrade to React Native `0.88` or newer.
-2. From the app root, run `npx react-native spm add --deintegrate`. It removes CocoaPods from the Xcode project and adds the Swift packages. Delete the `Podfile`, `Podfile.lock` and `.xcworkspace` if no other dependency needs CocoaPods, and open the `.xcodeproj` from then on.
+2. From the app root, run `npx react-native spm add --deintegrate`. It runs `pod deintegrate`, removes the React Native lines from the `Podfile` (`use_react_native!`, `use_native_modules!`, `prepare_react_native_project!`), and adds the Swift packages. It leaves your other `pod` lines and the `.xcworkspace` in place. Then:
+   - If no other dependency needs CocoaPods, delete the `Podfile`, `Podfile.lock` and `.xcworkspace`, and open the `.xcodeproj` from then on.
+   - Otherwise, remove any `OneSignalXCFramework` line from the `Podfile`, run `pod install`, and keep opening the `.xcworkspace`. Do not add the React Native lines back.
 3. If you added a Notification Service Extension or Live Activity widget, remove its `OneSignalXCFramework` pod and link the package to the target instead, as described below.
 
 Expo apps build with CocoaPods, so they should stay on `5.x` for now.
