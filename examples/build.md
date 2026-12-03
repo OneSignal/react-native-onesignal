@@ -54,15 +54,15 @@ Package scripts (`examples/demo/package.json`):
   "scripts": {
     "setup": "../setup.sh",
     "preandroid": "vp run setup",
-    "preios": "vp run setup",
+    "preios": "vp run setup && vp run update:spm",
     "android": "bash ../run-android.sh",
     "ios": "bash ../run-ios.sh",
-    "update:pods": "(cd ios && pod update OneSignalXCFramework --no-repo-update)",
+    "update:spm": "react-native spm update",
     "clean:android": "rm -rf android/app/build android/app/.cxx android/build && adb uninstall com.onesignal.example >/dev/null 2>&1 || true",
-    "clean:ios": "rm -rf ios/build ios/Pods",
+    "clean:ios": "rm -rf ios/build",
     "start": "react-native start"
   },
-  "packageManager": "bun@1.3.13"
+  "packageManager": "bun@1.4.5"
 }
 ```
 
@@ -113,7 +113,7 @@ declare module '*.svg' {
 }
 ```
 
-iOS vector-icons: autolinked via `use_native_modules!` in `ios/Podfile`; no manual `pod` entry required.
+iOS vector-icons: autolinked through React Native's Swift Package Manager mode. The package ships no `Package.swift`, so `patches/` adds a scaffolded one (`react-native spm scaffold`).
 
 Android setup: add to `android/app/build.gradle`:
 
@@ -335,12 +335,10 @@ External ID is read in `useOneSignal.ts` during init (via `OneSignal.User.getExt
 
 ## iOS app extensions
 
-`ios/Podfile` declares two extra Pod targets next to the app:
+The app builds with React Native's Swift Package Manager mode. Two extension targets ship next to the `demo` app target, each linking a product of `https://github.com/OneSignal/OneSignal-XCFramework` (rule "Up to Next Major Version" from `5.0.0`, so the SDK's exact pin decides the version):
 
-- `OneSignalNotificationServiceExtension` -- NSE for rich media / mutable-content pushes; pulls `OneSignalXCFramework`.
-- `OneSignalWidgetExtension` -- Live Activity widget target; pulls `OneSignalXCFramework`.
-
-Both targets pin `OneSignalXCFramework '>= 5.0.0', '< 6.0'` and ship alongside the main `demo` app target which uses `use_native_modules!` + `use_react_native!`.
+- `OneSignalNotificationServiceExtension` -- NSE for rich media / mutable-content pushes; links `OneSignalExtension`.
+- `OneSignalWidgetExtension` -- Live Activity widget target; links `OneSignalFramework`.
 
 ---
 
@@ -363,7 +361,7 @@ Create `src/theme.ts` with `AppColors`, `AppSpacing`, `AppTheme`, `AppDialogStyl
 ### iOS
 
 - Standard React Native setup with push notification entitlement
-- NSE + Widget targets defined in `ios/Podfile` (see "iOS app extensions" above)
+- NSE + Widget targets link `OneSignal-XCFramework` products (see "iOS app extensions" above)
 
 ### Custom Notification Sound
 
