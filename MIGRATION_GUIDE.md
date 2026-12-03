@@ -1,8 +1,8 @@
 # React Native v6.0.0 Migration Guide
 
-`6.0.0` removes CocoaPods support on iOS. The plugin now builds only in React Native's Swift Package Manager mode, which needs React Native `0.87` or newer. There are no JavaScript API changes.
+`6.0.0` removes CocoaPods support on iOS. The plugin now builds only in React Native's Swift Package Manager mode, which needs React Native `0.88` or newer. There are no JavaScript API changes.
 
-- Upgrade to React Native `0.87` or newer, then run `npx react-native spm add --deintegrate` from the app root to move the Xcode project from CocoaPods to Swift Package Manager.
+- Upgrade to React Native `0.88` or newer, then run `npx react-native spm add --deintegrate` from the app root to move the Xcode project from CocoaPods to Swift Package Manager.
 - Move any Notification Service Extension or Live Activity widget from the `OneSignalXCFramework` pod to the `https://github.com/OneSignal/OneSignal-XCFramework` Swift package: link `OneSignalExtension` to the extension and `OneSignalFramework` to the widget.
 - Expo apps build with CocoaPods, so stay on `5.x` for now.
 

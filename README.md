@@ -25,7 +25,7 @@ If you run into any challenges or have concerns, please contact our support team
 
 #### Requirements
 
-- React Native `>=0.87.0` for `6.0.0` and later, in Swift Package Manager mode on iOS. See [Swift Package Manager (iOS)](#swift-package-manager-ios). Apps that need CocoaPods (including Expo) should stay on `5.x`.
+- React Native `>=0.88.0` for `6.0.0` and later, in Swift Package Manager mode on iOS. See [Swift Package Manager (iOS)](#swift-package-manager-ios). Apps that need CocoaPods (including Expo) should stay on `5.x`.
 - React Native `>=0.79.0` for `5.4.x` and later. The TurboModule registers itself through the `codegenConfig.ios.modulesProvider` field added in React Native 0.79, so earlier versions will throw `TurboModuleRegistry.getEnforcing(...): 'OneSignal' could not be found` at runtime when the New Architecture is enabled. Apps on React Native `0.76`–`0.78` (including Expo SDK 52) should stay on `5.3.x`, which uses the legacy bridge module and works on the New Architecture via the interop layer.
 
 #### Installation
@@ -34,13 +34,13 @@ See the [Setup Guide](https://documentation.onesignal.com/docs/react-native-sdk-
 
 #### Swift Package Manager (iOS)
 
-Starting with `6.0.0`, the plugin supports iOS only through React Native's Swift Package Manager mode (React Native `0.87` and later). CocoaPods is no longer supported, because CocoaPods trunk became read-only on December 2, 2026 and new OneSignal iOS SDK versions are no longer published there. Running `pod install` with this package fails with a message pointing here.
+Starting with `6.0.0`, the plugin supports iOS only through React Native's Swift Package Manager mode (React Native `0.88` and later). CocoaPods is no longer supported, because CocoaPods trunk became read-only on December 2, 2026 and new OneSignal iOS SDK versions are no longer published there. Running `pod install` with this package fails with a message pointing here.
 
 In SPM mode the plugin is the Swift package `ReactNativeOneSignal`, which brings in `OneSignal-XCFramework`. Run `npx react-native spm add` (or `npx react-native spm update` if SPM is already set up) after installing.
 
 To migrate an existing CocoaPods app:
 
-1. Upgrade to React Native `0.87` or newer.
+1. Upgrade to React Native `0.88` or newer.
 2. From the app root, run `npx react-native spm add --deintegrate`. It removes CocoaPods from the Xcode project and adds the Swift packages. Delete the `Podfile`, `Podfile.lock` and `.xcworkspace` if no other dependency needs CocoaPods, and open the `.xcodeproj` from then on.
 3. If you added a Notification Service Extension or Live Activity widget, remove its `OneSignalXCFramework` pod and link the package to the target instead, as described below.
 
