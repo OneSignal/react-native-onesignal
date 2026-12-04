@@ -10,7 +10,7 @@ func oneSignalEnvFlag(_ name: String) -> Bool {
 
 let oneSignalDisableLocation = oneSignalEnvFlag("ONESIGNAL_DISABLE_LOCATION")
 
-let oneSignalXCFrameworkVersion: Version = "5.8.1"
+let oneSignalXCFrameworkVersion: Version = "5.9.0"
 
 // InAppMessages and Location are separate library products in OneSignal-XCFramework
 // and must be linked explicitly under SPM.
