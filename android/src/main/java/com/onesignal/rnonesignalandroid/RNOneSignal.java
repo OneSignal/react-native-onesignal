@@ -222,7 +222,7 @@ public class RNOneSignal extends NativeOneSignalSpec
     }
 
     @Override
-    public void initialize(String appId) {
+    public void initialize(@Nullable String appId) {
         OneSignalWrapper.setSdkType("reactnative");
         OneSignalWrapper.setSdkVersion("050601");
 

@@ -4,7 +4,7 @@ import { TurboModuleRegistry } from 'react-native';
 
 export interface Spec extends TurboModule {
   // OneSignal root
-  initialize(appId: string): void;
+  initialize(appId: string | null): void;
   login(externalId: string): void;
   logout(): void;
   setPrivacyConsentRequired(required: boolean): void;
