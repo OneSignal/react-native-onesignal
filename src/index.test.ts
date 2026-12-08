@@ -180,7 +180,7 @@ describe('OneSignal', () => {
       await flushPromises();
 
       expect(console.warn).toHaveBeenCalledWith(
-        '[OneSignal] failed to read initial state',
+        '[OneSignal] could not read initial state; a native initialize error may be logged above',
         expect.any(Error),
       );
     });

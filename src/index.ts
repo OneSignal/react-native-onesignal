@@ -143,7 +143,10 @@ export namespace OneSignal {
     RNOneSignal.initialize(appId);
 
     void Promise.all([_addPermissionObserver(), _addPushSubscriptionObserver()]).catch((error) => {
-      console.warn('[OneSignal] failed to read initial state', error);
+      console.warn(
+        '[OneSignal] could not read initial state; a native initialize error may be logged above',
+        error,
+      );
     });
   }
 
