@@ -5,8 +5,8 @@ import type { EventEmitter } from 'react-native/Libraries/Types/CodegenTypes';
 
 export interface Spec extends TurboModule {
   // OneSignal root
-  initialize(appId: string): void;
-  login(externalId: string): void;
+  initialize(appId: string | null): void;
+  login(externalId: string | null): void;
   logout(): void;
   setPrivacyConsentRequired(required: boolean): void;
   setPrivacyConsentGiven(granted: boolean): void;

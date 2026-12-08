@@ -168,12 +168,9 @@ public class RNOneSignal extends NativeOneSignalSpec
         Logging.error(LOCATION_MODULE_NOT_AVAILABLE, throwable);
     }
 
+    // Gated by the has* flags, not oneSignalInitDone, which stays false when init resolved from the
+    // cached app id.
     private void removeObservers() {
-        if (!oneSignalInitDone) {
-            Logging.debug("OneSignal React-Native SDK not initialized yet. Could not remove observers.", null);
-            return;
-        }
-
         this.removePermissionObserver();
         this.removePushSubscriptionObserver();
         this.removeUserStateObserver();
@@ -222,7 +219,7 @@ public class RNOneSignal extends NativeOneSignalSpec
     }
 
     @Override
-    public void initialize(String appId) {
+    public void initialize(@Nullable String appId) {
         OneSignalWrapper.setSdkType("reactnative");
         OneSignalWrapper.setSdkVersion("050601");
 
@@ -240,7 +237,14 @@ public class RNOneSignal extends NativeOneSignalSpec
         Logging.debug(
                 "OneSignal initialize using context: " + context.getClass().getSimpleName(), null);
         OneSignal.initWithContext(context, appId);
-        oneSignalInitDone = true;
+
+        // Latch only once an app id is present. Without one, and with nothing cached, init fails,
+        // so latching would turn a later initialize with a real app id into the no-op branch above
+        // for the rest of the process. initWithContext's return value cannot stand in here: it
+        // reports that init was queued, before the app id has been resolved.
+        if (appId != null && !appId.isEmpty()) {
+            oneSignalInitDone = true;
+        }
     }
 
     @Override
@@ -597,11 +601,7 @@ public class RNOneSignal extends NativeOneSignalSpec
     }
 
     @Override
-    public void login(String externalUserId) {
-        if (externalUserId == null || externalUserId.isEmpty()) {
-            Logging.error("login called with a null or empty externalUserId", null);
-            return;
-        }
+    public void login(@Nullable String externalUserId) {
         OneSignal.login(externalUserId);
     }
 

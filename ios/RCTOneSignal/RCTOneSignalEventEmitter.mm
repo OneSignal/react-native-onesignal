@@ -133,11 +133,13 @@ RCT_EXPORT_MODULE(OneSignal)
 #pragma mark Exported Methods
 
 // OneSignal root namespace methods
-RCT_EXPORT_METHOD(initialize : (NSString *_Nonnull)appId) {
+// Nullable on purpose: native reads nil as "no app id supplied" and falls back to the one cached
+// by an earlier launch, so JS is allowed to pass null through.
+RCT_EXPORT_METHOD(initialize : (NSString *_Nullable)appId) {
   [OneSignal initialize:appId withLaunchOptions:NULL];
 }
 
-RCT_EXPORT_METHOD(login : (NSString *)externalId) {
+RCT_EXPORT_METHOD(login : (NSString *_Nullable)externalId) {
   if (externalId == nil || [externalId length] == 0) {
     [OneSignalLog onesignalLog:ONE_S_LL_ERROR
                        message:@"login called with a nil or empty externalId"];

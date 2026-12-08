@@ -24,6 +24,7 @@ import {
   isNativeModuleLoaded,
   isFunction,
   isMissing,
+  isNotStringOrNullish,
   isObject,
   isObjectSerializable,
   isValidCallback,
@@ -137,12 +138,15 @@ export namespace OneSignal {
   /** Initializes the OneSignal SDK. This should be called during startup of the application. */
   export function initialize(appId: string) {
     if (!isNativeModuleLoaded(RNOneSignal)) return;
-    if (isMissing(appId, 'initialize: appId')) return;
+    if (isNotStringOrNullish(appId, 'initialize: appId')) return;
 
     RNOneSignal.initialize(appId);
 
     void Promise.all([_addPermissionObserver(), _addPushSubscriptionObserver()]).catch((error) => {
-      console.warn('[OneSignal] failed to read initial state', error);
+      console.warn(
+        '[OneSignal] could not read initial state; a native initialize error may be logged above',
+        error,
+      );
     });
   }
 
@@ -152,7 +156,7 @@ export namespace OneSignal {
    */
   export function login(externalId: string) {
     if (!isNativeModuleLoaded(RNOneSignal)) return;
-    if (isMissing(externalId, 'login: externalId')) return;
+    if (isNotStringOrNullish(externalId, 'login: externalId')) return;
 
     RNOneSignal.login(externalId);
   }
