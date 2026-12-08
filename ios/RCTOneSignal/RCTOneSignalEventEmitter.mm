@@ -139,7 +139,7 @@ RCT_EXPORT_METHOD(initialize : (NSString *_Nullable)appId) {
   [OneSignal initialize:appId withLaunchOptions:NULL];
 }
 
-RCT_EXPORT_METHOD(login : (NSString *)externalId) {
+RCT_EXPORT_METHOD(login : (NSString *_Nullable)externalId) {
   if (externalId == nil || [externalId length] == 0) {
     [OneSignalLog onesignalLog:ONE_S_LL_ERROR
                        message:@"login called with a nil or empty externalId"];

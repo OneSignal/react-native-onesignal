@@ -168,12 +168,9 @@ public class RNOneSignal extends NativeOneSignalSpec
         Logging.error(LOCATION_MODULE_NOT_AVAILABLE, throwable);
     }
 
+    // Gated by the has* flags, not oneSignalInitDone, which stays false when init resolved from the
+    // cached app id.
     private void removeObservers() {
-        if (!oneSignalInitDone) {
-            Logging.debug("OneSignal React-Native SDK not initialized yet. Could not remove observers.", null);
-            return;
-        }
-
         this.removePermissionObserver();
         this.removePushSubscriptionObserver();
         this.removeUserStateObserver();
@@ -604,7 +601,7 @@ public class RNOneSignal extends NativeOneSignalSpec
     }
 
     @Override
-    public void login(String externalUserId) {
+    public void login(@Nullable String externalUserId) {
         OneSignal.login(externalUserId);
     }
 
