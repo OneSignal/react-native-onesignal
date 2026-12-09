@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "demo-no-location",
+      "name": "demo-no-iam",
       "dependencies": {
         "react-native-onesignal": "file:../../react-native-onesignal.tgz",
         "react": "19.3.0",
