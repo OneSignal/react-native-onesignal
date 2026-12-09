@@ -1,8 +1,8 @@
 # iOS Setup (React Native): Push Notifications + Live Activities
 
-Configure the React Native demo iOS project for OneSignal push notifications and live activities. The bundle id and team come from `ios/demo.xcconfig` (`DEMO_BUNDLE_ID`, default `com.onesignal.example`; `DEMO_TEAM_ID`, default `99SW8E36CT`), set as the project-level base configuration. All paths below are relative to `examples/demo-pods/ios/` unless stated otherwise.
+Configure the React Native demo iOS project for OneSignal push notifications and live activities. The bundle id and team come from `ios/demo.xcconfig` (`DEMO_BUNDLE_ID`, default `com.onesignal.example`; `DEMO_TEAM_ID`, default `99SW8E36CT`), set as the project-level base configuration. All paths below are relative to `ios/` unless stated otherwise.
 
-This guide describes the CocoaPods setup that [`demo-pods`](demo-pods) uses. [`demo`](demo) builds with Swift Package Manager instead: its extension targets link the `OneSignalExtension` (service extension) and `OneSignalFramework` (widget) products of `https://github.com/OneSignal/OneSignal-XCFramework`, and there is no Podfile target.
+This guide describes a CocoaPods setup. [`demo`](demo) builds with Swift Package Manager instead: its extension targets link the `OneSignalExtension` (service extension) and `OneSignalFramework` (widget) products of `https://github.com/OneSignal/OneSignal-XCFramework`, and there is no Podfile target.
 
 ---
 
