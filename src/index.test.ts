@@ -114,7 +114,7 @@ describe('OneSignal', () => {
     });
 
     test('should forward a null appId to native', () => {
-      OneSignal.initialize(null as unknown as string);
+      OneSignal.initialize(null);
       expect(mockRNOneSignal.initialize).toHaveBeenCalledWith(null);
     });
 
@@ -199,7 +199,7 @@ describe('OneSignal', () => {
     });
 
     test('should forward a null externalId to native', () => {
-      OneSignal.login(null as unknown as string);
+      OneSignal.login(null);
       expect(mockRNOneSignal.login).toHaveBeenCalledWith(null);
     });
 
