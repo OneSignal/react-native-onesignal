@@ -31,11 +31,25 @@ If you run into any challenges or have concerns, please contact our support team
 
 See the [Setup Guide](https://documentation.onesignal.com/docs/react-native-sdk-setup) for setup instructions.
 
+#### iOS: CocoaPods is deprecated, switch to Swift Package Manager
+
+CocoaPods trunk became read-only on December 2, 2026, so new OneSignal iOS SDK versions are published only through Swift Package Manager. CocoaPods installs of this package stay on OneSignal iOS SDK `5.8.1` and won't get newer iOS fixes or features. CocoaPods support will be removed in the next major release.
+
+To migrate an existing app:
+
+1. Upgrade to React Native `0.87` or newer.
+2. From the app root, run `npx react-native spm add --deintegrate`. It moves React Native and its native modules from CocoaPods to Swift Package Manager, and leaves your other `pod` lines and the `.xcworkspace` in place. Then:
+   - If nothing else needs CocoaPods, delete the `Podfile`, `Podfile.lock` and `.xcworkspace`, and open the `.xcodeproj` from then on.
+   - Otherwise, remove every `OneSignalXCFramework` pod from the `Podfile`, including any in a Notification Service Extension or Live Activity widget target, run `pod install` in `ios/`, and keep opening the `.xcworkspace`.
+3. If you have a Notification Service Extension or Live Activity widget, add the `https://github.com/OneSignal/OneSignal-XCFramework` package in Xcode with the rule **Up to Next Major Version** from `5.8.1`. The package pins an exact version in its `Package.swift`, and this range lets Xcode resolve to that pin, so SDK updates don't require changing it. Link `OneSignalExtension` to the extension target and `OneSignalFramework` to the widget target.
+
+Expo apps build with CocoaPods, so they stay on OneSignal iOS SDK `5.8.1` for now.
+
 #### Swift Package Manager (iOS)
 
-This package ships a `Package.swift` for React Native's Swift Package Manager mode (React Native `0.87` and later). In that mode it is the Swift package `ReactNativeOneSignal`, which brings in `OneSignal-XCFramework`. Run `npx react-native spm add` (or `npx react-native spm update` if SPM is already set up) after installing. CocoaPods apps stay on OneSignalXCFramework `5.8.1`, because CocoaPods trunk is read-only and newer iOS SDK versions ship only through Swift Package Manager.
+This package ships a `Package.swift` for React Native's Swift Package Manager mode (React Native `0.87` and later). In that mode it is the Swift package `ReactNativeOneSignal`, which brings in `OneSignal-XCFramework`. Run `npx react-native spm add` (or `npx react-native spm update` if SPM is already set up) after installing.
 
-A Notification Service Extension target is not managed by React Native's autolinker. Add the `OneSignalExtension` product from `https://github.com/OneSignal/OneSignal-XCFramework` to it in Xcode, at the version `Package.swift` pins.
+Notification Service Extension and Live Activity widget targets are not managed by React Native's autolinker; link them to `OneSignal-XCFramework` as described in step 3 above.
 
 With pnpm, React Native's SwiftPM Release builds can fail with `hermesc: No such file or directory`, because React Native looks for `hermes-compiler` at the top level of `node_modules`. Hoist it in `pnpm-workspace.yaml` (or with `public-hoist-pattern[]=hermes-compiler` in `.npmrc` on pnpm 9 and earlier), then reinstall:
 
