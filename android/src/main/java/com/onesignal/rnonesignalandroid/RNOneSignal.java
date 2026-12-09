@@ -248,7 +248,7 @@ public class RNOneSignal extends NativeOneSignalSpec
     @Override
     public void initialize(@Nullable String appId) {
         OneSignalWrapper.setSdkType("reactnative");
-        OneSignalWrapper.setSdkVersion("050601");
+        OneSignalWrapper.setSdkVersion("050700");
 
         if (oneSignalInitDone) {
             Logging.debug("Already initialized the OneSignal React-Native SDK", null);
