@@ -18,7 +18,6 @@ export interface Spec extends TurboModule {
   // Live Activities (iOS only, stubs on Android)
   enterLiveActivity(activityId: string, token: string, callback: (result: Object) => void): void;
 
-  /** @deprecated Currently unsupported, avoid using this method. */
   exitLiveActivity(activityId: string, callback: (result: Object) => void): void;
 
   setPushToStartToken(activityType: string, token: string): void;
