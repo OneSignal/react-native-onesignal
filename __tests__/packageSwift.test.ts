@@ -31,6 +31,7 @@ test.each([
 ])('Package.swift links %s only when %s is unset', (product, flag, envName) => {
   const packageSwift = read('Package.swift');
 
+  expect(packageSwift.split(`.product(name: "${product}"`)).toHaveLength(2);
   expect(packageSwift).toContain(`let ${flag} = oneSignalEnvFlag("${envName}")`);
   expect(packageSwift).toMatch(
     new RegExp(

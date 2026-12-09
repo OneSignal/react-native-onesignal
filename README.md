@@ -97,7 +97,8 @@ The environment variables are only read when dependencies are **resolved**. Coco
 cd ios
 pod deintegrate
 rm -rf Pods Podfile.lock
-ONESIGNAL_DISABLE_LOCATION=true pod install
+# Set the variables for the modules you exclude
+ONESIGNAL_DISABLE_LOCATION=true ONESIGNAL_DISABLE_IN_APP_MESSAGES=true pod install
 ```
 
 Gradle re-reads the environment variables and Gradle properties on each configuration, so a clean build after changing a flag is enough on Android.
