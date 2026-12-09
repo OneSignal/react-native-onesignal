@@ -136,7 +136,7 @@ async function _addPushSubscriptionObserver() {
 
 export namespace OneSignal {
   /** Initializes the OneSignal SDK. This should be called during startup of the application. */
-  export function initialize(appId: string) {
+  export function initialize(appId: string | null) {
     if (!isNativeModuleLoaded(RNOneSignal)) return;
     if (isNotStringOrNullish(appId, 'initialize: appId')) return;
 
@@ -154,7 +154,7 @@ export namespace OneSignal {
    * If your integration is user-centric, or you want the ability to identify the user beyond the current device, the
    * login method should be called to identify the user.
    */
-  export function login(externalId: string) {
+  export function login(externalId: string | null) {
     if (!isNativeModuleLoaded(RNOneSignal)) return;
     if (isNotStringOrNullish(externalId, 'login: externalId')) return;
 
