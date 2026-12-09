@@ -38,9 +38,9 @@ CocoaPods trunk became read-only on December 2, 2026, so new OneSignal iOS SDK v
 To migrate an existing app:
 
 1. Upgrade to React Native `0.87` or newer.
-2. From the app root, run `npx react-native spm add --deintegrate`. It moves React Native and its native modules from CocoaPods to Swift Package Manager, and leaves your other `pod` lines and the `.xcworkspace` in place. Then:
+2. From the app root, run `npx react-native spm add --deintegrate`. It runs `pod deintegrate`, removes the React Native lines from the `Podfile` (`use_react_native!`, `use_native_modules!`, `prepare_react_native_project!`), and adds the Swift packages. It leaves your other `pod` lines and the `.xcworkspace` in place. Then:
    - If nothing else needs CocoaPods, delete the `Podfile`, `Podfile.lock` and `.xcworkspace`, and open the `.xcodeproj` from then on.
-   - Otherwise, remove every `OneSignalXCFramework` pod from the `Podfile`, including any in a Notification Service Extension or Live Activity widget target, run `pod install` in `ios/`, and keep opening the `.xcworkspace`.
+   - Otherwise, remove every `OneSignalXCFramework` pod from the `Podfile`, including any in a Notification Service Extension or Live Activity widget target, run `pod install` in `ios/`, and keep opening the `.xcworkspace`. Do not add the React Native lines back.
 3. If you have a Notification Service Extension or Live Activity widget, add the `https://github.com/OneSignal/OneSignal-XCFramework` package in Xcode with the rule **Up to Next Major Version** from `5.8.1`. The package pins an exact version in its `Package.swift`, and this range lets Xcode resolve to that pin, so SDK updates don't require changing it. Link `OneSignalExtension` to the extension target and `OneSignalFramework` to the widget target.
 
 Expo apps build with CocoaPods, so they stay on OneSignal iOS SDK `5.8.1` for now.
