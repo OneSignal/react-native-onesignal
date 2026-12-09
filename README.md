@@ -58,11 +58,16 @@ publicHoistPattern:
   - hermes-compiler
 ```
 
-#### Disable Location Module
+#### Excluding Optional Native Modules
 
-By default, `react-native-onesignal` includes OneSignal's native location module so `OneSignal.Location` works without extra setup. If your app does not use location features, you can exclude the native location module from iOS and Android builds.
+By default, `react-native-onesignal` includes OneSignal's native location and in-app messages modules. If your app does not use `OneSignal.Location` or `OneSignal.InAppMessages`, you can exclude those modules from iOS and Android builds. Excluding in-app messages also removes the `WKWebView` the module uses to render messages.
 
-Set `ONESIGNAL_DISABLE_LOCATION=true` in the environment before resolving or building, for both CocoaPods (iOS) and Gradle (Android). The value is case-insensitive, and `1` is also accepted:
+| Environment variable                | Gradle property                  | Excludes               | Behavior when excluded                                                                                  |
+| ----------------------------------- | -------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------- |
+| `ONESIGNAL_DISABLE_LOCATION`        | `onesignal.disableLocation`      | Location module        | `OneSignal.Location` calls are ignored and `isShared()` resolves `false`.                               |
+| `ONESIGNAL_DISABLE_IN_APP_MESSAGES` | `onesignal.disableInAppMessages` | In-app messages module | `OneSignal.InAppMessages` calls are ignored, no in-app messages display, `getPaused()` resolves `true`. |
+
+Set the variable to `true` in the environment before resolving or building, for both CocoaPods (iOS) and Gradle (Android). The value is case-insensitive, and `1` is also accepted. The variables can be combined. The examples below use `ONESIGNAL_DISABLE_LOCATION`; use `ONESIGNAL_DISABLE_IN_APP_MESSAGES` the same way, or set both.
 
 ```sh
 ONESIGNAL_DISABLE_LOCATION=true pod install        # iOS, from the ios directory
@@ -75,33 +80,33 @@ For Android, you can also persist the Gradle property in `android/gradle.propert
 onesignal.disableLocation=true
 ```
 
-In GitHub Actions, you can also set it once at the job or step level so
-`pod install`, `pod update`, and Gradle builds inherit it:
+In GitHub Actions, you can also set them once at the job or step level so
+`pod install`, `pod update`, and Gradle builds inherit them:
 
 ```yaml
 env:
   ONESIGNAL_DISABLE_LOCATION: true
+  ONESIGNAL_DISABLE_IN_APP_MESSAGES: true
 ```
-
-When disabled, `OneSignal.Location.requestPermission()` and `OneSignal.Location.setShared()` no-op on native builds without the location module, and `OneSignal.Location.isShared()` resolves `false`.
 
 ##### Applying the change (clearing cached pods)
 
-The environment variable is only read when dependencies are **resolved**. CocoaPods pins the resolved pods in `Podfile.lock`, so after changing the variable on an existing project you must reinstall pods in a shell where the variable is exported:
+The environment variables are only read when dependencies are **resolved**. CocoaPods pins the resolved pods in `Podfile.lock`, so after changing a variable on an existing project you must reinstall pods in a shell where the variable is exported:
 
 ```sh
 cd ios
 pod deintegrate
 rm -rf Pods Podfile.lock
-ONESIGNAL_DISABLE_LOCATION=true pod install
+# Set the variables for the modules you exclude
+ONESIGNAL_DISABLE_LOCATION=true ONESIGNAL_DISABLE_IN_APP_MESSAGES=true pod install
 ```
 
-Gradle re-reads the environment variable or `onesignal.disableLocation` property on each configuration, so a clean build after changing the flag is enough on Android.
+Gradle re-reads the environment variables and Gradle properties on each configuration, so a clean build after changing a flag is enough on Android.
 
-With Swift Package Manager, `Package.swift` reads the variable when packages are resolved. Export it in the shell that runs `npx react-native spm update` and `xcodebuild` (or launches Xcode), then run File > Packages > Reset Package Caches in Xcode after changing it.
+With Swift Package Manager, `Package.swift` reads the variables when packages are resolved. Export them in the shell that runs `npx react-native spm update` and `xcodebuild` (or launches Xcode), then run File > Packages > Reset Package Caches in Xcode after changing them.
 
 > [!IMPORTANT]
-> When using Xcode or Android Studio, launch the IDE from a terminal that has `ONESIGNAL_DISABLE_LOCATION` exported. An IDE launched from the Dock/Finder does not inherit variables set only in your shell profile. On CI, key any CocoaPods, SwiftPM, Xcode DerivedData, and Gradle caches on the value of `ONESIGNAL_DISABLE_LOCATION` so a restored cache does not resurrect the location module.
+> When using Xcode or Android Studio, launch the IDE from a terminal that has the variables exported. An IDE launched from the Dock/Finder does not inherit variables set only in your shell profile. On CI, key any CocoaPods, SwiftPM, Xcode DerivedData, and Gradle caches on the values of these variables so a restored cache does not resurrect an excluded module.
 
 #### Change Log
 

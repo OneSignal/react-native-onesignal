@@ -19,6 +19,7 @@ def safeFlagGet(envProp, gradleProp) {
 
 def oneSignalVersion = '5.11.1'
 def oneSignalDisableLocation = safeFlagGet('ONESIGNAL_DISABLE_LOCATION', 'onesignal.disableLocation')
+def oneSignalDisableInAppMessages = safeFlagGet('ONESIGNAL_DISABLE_IN_APP_MESSAGES', 'onesignal.disableInAppMessages')
 
 android {
     namespace "com.onesignal.rnonesignalandroid"
@@ -49,15 +50,18 @@ dependencies {
     // Exclude OkHttp from OneSignal's transitive deps: the otel module pulls in OkHttp 5.x
     // (via opentelemetry-exporter-sender-okhttp) which is binary-incompatible with React Native's
     // networking stack (okhttp3.internal.Util removed in 5.x). React Native already provides OkHttp 4.x.
-    if (oneSignalDisableLocation) {
-        api("com.onesignal:core:${oneSignalVersion}") {
-            exclude group: 'com.squareup.okhttp3', module: 'okhttp'
+    if (oneSignalDisableLocation || oneSignalDisableInAppMessages) {
+        def oneSignalModules = ['core', 'notifications']
+        if (!oneSignalDisableInAppMessages) {
+            oneSignalModules << 'in-app-messages'
         }
-        api("com.onesignal:notifications:${oneSignalVersion}") {
-            exclude group: 'com.squareup.okhttp3', module: 'okhttp'
+        if (!oneSignalDisableLocation) {
+            oneSignalModules << 'location'
         }
-        api("com.onesignal:in-app-messages:${oneSignalVersion}") {
-            exclude group: 'com.squareup.okhttp3', module: 'okhttp'
+        oneSignalModules.each { module ->
+            api("com.onesignal:${module}:${oneSignalVersion}") {
+                exclude group: 'com.squareup.okhttp3', module: 'okhttp'
+            }
         }
     } else {
         api("com.onesignal:OneSignal:${oneSignalVersion}") {

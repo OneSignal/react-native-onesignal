@@ -24,3 +24,18 @@ test('swiftpmConfig name matches the Package.swift product', () => {
 
   expect(read('Package.swift')).toContain(`.library(name: "${swiftpmConfig.name}"`);
 });
+
+test.each([
+  ['OneSignalInAppMessages', 'oneSignalDisableInAppMessages', 'ONESIGNAL_DISABLE_IN_APP_MESSAGES'],
+  ['OneSignalLocation', 'oneSignalDisableLocation', 'ONESIGNAL_DISABLE_LOCATION'],
+])('Package.swift links %s only when %s is unset', (product, flag, envName) => {
+  const packageSwift = read('Package.swift');
+
+  expect(packageSwift.split(`.product(name: "${product}"`)).toHaveLength(2);
+  expect(packageSwift).toContain(`let ${flag} = oneSignalEnvFlag("${envName}")`);
+  expect(packageSwift).toMatch(
+    new RegExp(
+      `if !${flag} \\{\\s*oneSignalDependencies\\.append\\(\\.product\\(name: "${product}"`,
+    ),
+  );
+});
