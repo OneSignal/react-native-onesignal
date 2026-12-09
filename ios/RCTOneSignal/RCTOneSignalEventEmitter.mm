@@ -89,16 +89,6 @@ RCT_EXPORT_MODULE(OneSignal)
   }
 }
 
-- (NSArray<NSString *> *)processNSError:(NSError *)error {
-  if (error.userInfo[@"error"]) {
-    return @[ error.userInfo[@"error"] ];
-  } else if (error.userInfo[@"returned"]) {
-    return @[ error.userInfo[@"returned"] ];
-  }
-
-  return @[ error.localizedDescription ];
-}
-
 #pragma mark Send Event Methods
 
 - (void)emitEventWithName:(NSString *)name body:(NSDictionary *)body {
@@ -153,25 +143,14 @@ RCT_EXPORT_METHOD(logout) { [OneSignal logout]; }
 RCT_EXPORT_METHOD(enterLiveActivity : (NSString *)activityId
                   token : (NSString *)token
                   callback : (RCTResponseSenderBlock)callback) {
-  [OneSignal.LiveActivities enter:activityId
-      withToken:token
-      withSuccess:^(NSDictionary *result) {
-        callback(@[ result ]);
-      }
-      withFailure:^(NSError *error) {
-        callback([self processNSError:error]);
-      }];
+  [OneSignal.LiveActivities enter:activityId withToken:token];
+  callback(@[ @{} ]);
 }
 
 RCT_EXPORT_METHOD(exitLiveActivity : (NSString *)activityId
                   callback : (RCTResponseSenderBlock)callback) {
-  [OneSignal.LiveActivities exit:activityId
-      withSuccess:^(NSDictionary *result) {
-        callback(@[ result ]);
-      }
-      withFailure:^(NSError *error) {
-        callback([self processNSError:error]);
-      }];
+  [OneSignal.LiveActivities exit:activityId];
+  callback(@[ @{} ]);
 }
 
 RCT_EXPORT_METHOD(setPushToStartToken : (NSString *)activityType
