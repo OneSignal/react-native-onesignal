@@ -245,10 +245,10 @@ export namespace OneSignal {
 
     /**
      * Indicate this device has exited a live activity, identified within OneSignal by the `activityId`.
+     * Stops OneSignal updates for the activity on this device. Does not end or dismiss the activity.
      *
      * Only applies to iOS
      *
-     * @deprecated Currently unsupported, avoid using this method.
      * @param activityId: The activity identifier the live activity on this device will no longer receive updates for.
      **/
     export function exit(activityId: string, handler: (result: object) => void = () => {}) {
