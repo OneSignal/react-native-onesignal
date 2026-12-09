@@ -88,6 +88,7 @@ physical device, expand the notification to verify that both icons render.
 ## Other demos
 
 - [`demo-no-location`](../demo-no-location): app without the native location module
+- [`demo-no-iam`](../demo-no-iam): app without the native in-app messages module
 
 ## Build Guide
 
