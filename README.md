@@ -103,6 +103,25 @@ With Swift Package Manager, `Package.swift` reads the variable when packages are
 > [!IMPORTANT]
 > When using Xcode or Android Studio, launch the IDE from a terminal that has `ONESIGNAL_DISABLE_LOCATION` exported. An IDE launched from the Dock/Finder does not inherit variables set only in your shell profile. On CI, key any CocoaPods, SwiftPM, Xcode DerivedData, and Gradle caches on the value of `ONESIGNAL_DISABLE_LOCATION` so a restored cache does not resurrect the location module.
 
+#### Disable In-App Messages Module
+
+By default, `react-native-onesignal` includes OneSignal's native in-app messages module. If your app does not use in-app messages, you can exclude it from iOS and Android builds. On iOS this also removes the `WKWebView` the module uses to render messages.
+
+Set `ONESIGNAL_DISABLE_IN_APP_MESSAGES=true` in the environment before resolving or building. It accepts the same values as `ONESIGNAL_DISABLE_LOCATION`, can be combined with it, and is applied the same way (see [Applying the change](#applying-the-change-clearing-cached-pods)):
+
+```sh
+ONESIGNAL_DISABLE_IN_APP_MESSAGES=true pod install        # iOS, from the ios directory
+ONESIGNAL_DISABLE_IN_APP_MESSAGES=true ./gradlew assembleDebug   # Android, from the android directory
+```
+
+For Android, you can also persist the Gradle property in `android/gradle.properties`:
+
+```properties
+onesignal.disableInAppMessages=true
+```
+
+When disabled, `OneSignal.InAppMessages` methods no-op and log an error, listeners never fire, and `OneSignal.InAppMessages.getPaused()` resolves `true`.
+
 #### Change Log
 
 See this repository's [release tags](https://github.com/OneSignal/react-native-onesignal/releases) for a complete change log of every released version.

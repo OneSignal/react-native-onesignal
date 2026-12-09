@@ -77,6 +77,8 @@ public class RNOneSignal extends NativeOneSignalSpec
     public static final String NAME = "OneSignal";
     private static final String LOCATION_MODULE_NOT_AVAILABLE =
             "OneSignal location module is not available. Add the location dependency to use OneSignal.Location.";
+    private static final String IN_APP_MESSAGES_MODULE_NOT_AVAILABLE =
+            "OneSignal in-app messages module is not available. Add the in-app-messages dependency to use OneSignal.InAppMessages.";
 
     private boolean oneSignalInitDone;
     private boolean hasSetPermissionObserver = false;
@@ -166,6 +168,15 @@ public class RNOneSignal extends NativeOneSignalSpec
 
     private void logLocationModuleNotAvailable(Throwable throwable) {
         Logging.error(LOCATION_MODULE_NOT_AVAILABLE, throwable);
+    }
+
+    // Without the in-app-messages module, core's MisconfiguredIAMManager throws on every call.
+    private void runInAppMessages(Runnable action) {
+        try {
+            action.run();
+        } catch (Throwable t) {
+            Logging.error(IN_APP_MESSAGES_MODULE_NOT_AVAILABLE, t);
+        }
     }
 
     // Gated by the has* flags, not oneSignalInitDone, which stays false when init resolved from the
@@ -270,52 +281,64 @@ public class RNOneSignal extends NativeOneSignalSpec
     @Override
     public void addInAppMessageClickListener() {
         if (!hasAddedInAppMessageClickListener) {
-            OneSignal.getInAppMessages().addClickListener(rnInAppClickListener);
-            hasAddedInAppMessageClickListener = true;
+            runInAppMessages(() -> {
+                OneSignal.getInAppMessages().addClickListener(rnInAppClickListener);
+                hasAddedInAppMessageClickListener = true;
+            });
         }
     }
 
     @Override
     public void addInAppMessagesLifecycleListener() {
         if (!hasAddedInAppMessageLifecycleListener) {
-            OneSignal.getInAppMessages().addLifecycleListener(rnInAppLifecycleListener);
-            hasAddedInAppMessageLifecycleListener = true;
+            runInAppMessages(() -> {
+                OneSignal.getInAppMessages().addLifecycleListener(rnInAppLifecycleListener);
+                hasAddedInAppMessageLifecycleListener = true;
+            });
         }
     }
 
     @Override
     public void getPaused(Promise promise) {
-        promise.resolve(OneSignal.getInAppMessages().getPaused());
+        try {
+            promise.resolve(OneSignal.getInAppMessages().getPaused());
+        } catch (Throwable t) {
+            Logging.error(IN_APP_MESSAGES_MODULE_NOT_AVAILABLE, t);
+            // Matches the iOS stub: in-app messages never display without the module.
+            promise.resolve(true);
+        }
     }
 
     @Override
     public void paused(boolean pause) {
-        OneSignal.getInAppMessages().setPaused(pause);
+        runInAppMessages(() -> OneSignal.getInAppMessages().setPaused(pause));
     }
 
     @Override
     public void addTrigger(String key, String value) {
-        OneSignal.getInAppMessages().addTrigger(key, value);
+        runInAppMessages(() -> OneSignal.getInAppMessages().addTrigger(key, value));
     }
 
     @Override
     public void addTriggers(ReadableMap triggers) {
-        OneSignal.getInAppMessages().addTriggers(RNUtils.convertReadableMapIntoStringMap(triggers));
+        runInAppMessages(() ->
+                OneSignal.getInAppMessages().addTriggers(RNUtils.convertReadableMapIntoStringMap(triggers)));
     }
 
     @Override
     public void removeTrigger(String key) {
-        OneSignal.getInAppMessages().removeTrigger(key);
+        runInAppMessages(() -> OneSignal.getInAppMessages().removeTrigger(key));
     }
 
     @Override
     public void removeTriggers(ReadableArray keys) {
-        OneSignal.getInAppMessages().removeTriggers(RNUtils.convertReadableArrayIntoStringCollection(keys));
+        runInAppMessages(() -> OneSignal.getInAppMessages()
+                .removeTriggers(RNUtils.convertReadableArrayIntoStringCollection(keys)));
     }
 
     @Override
     public void clearTriggers() {
-        OneSignal.getInAppMessages().clearTriggers();
+        runInAppMessages(() -> OneSignal.getInAppMessages().clearTriggers());
     }
 
     @Override

@@ -4,6 +4,8 @@ package_json = JSON.parse(File.read('package.json'))
 onesignal_xcframework_version = '5.8.1'
 onesignal_disable_location_env = ENV['ONESIGNAL_DISABLE_LOCATION'].to_s.strip.downcase
 onesignal_disable_location = ['true', '1'].include?(onesignal_disable_location_env)
+onesignal_disable_iam_env = ENV['ONESIGNAL_DISABLE_IN_APP_MESSAGES'].to_s.strip.downcase
+onesignal_disable_iam = ['true', '1'].include?(onesignal_disable_iam_env)
 
 Pod::Spec.new do |s|
   s.name           = "react-native-onesignal"
@@ -19,9 +21,10 @@ Pod::Spec.new do |s|
 
   install_modules_dependencies(s)
 
-  if onesignal_disable_location
+  if onesignal_disable_location || onesignal_disable_iam
     s.dependency 'OneSignalXCFramework/OneSignal', onesignal_xcframework_version
-    s.dependency 'OneSignalXCFramework/OneSignalInAppMessages', onesignal_xcframework_version
+    s.dependency 'OneSignalXCFramework/OneSignalInAppMessages', onesignal_xcframework_version unless onesignal_disable_iam
+    s.dependency 'OneSignalXCFramework/OneSignalLocation', onesignal_xcframework_version unless onesignal_disable_location
   else
     s.dependency 'OneSignalXCFramework', onesignal_xcframework_version
   end

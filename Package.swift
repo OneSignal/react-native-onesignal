@@ -9,6 +9,7 @@ func oneSignalEnvFlag(_ name: String) -> Bool {
 }
 
 let oneSignalDisableLocation = oneSignalEnvFlag("ONESIGNAL_DISABLE_LOCATION")
+let oneSignalDisableInAppMessages = oneSignalEnvFlag("ONESIGNAL_DISABLE_IN_APP_MESSAGES")
 
 let oneSignalXCFrameworkVersion: Version = "5.8.1"
 
@@ -16,8 +17,11 @@ let oneSignalXCFrameworkVersion: Version = "5.8.1"
 // and must be linked explicitly under SPM.
 var oneSignalDependencies: [Target.Dependency] = [
     .product(name: "OneSignalFramework", package: "OneSignal-XCFramework"),
-    .product(name: "OneSignalInAppMessages", package: "OneSignal-XCFramework"),
 ]
+
+if !oneSignalDisableInAppMessages {
+    oneSignalDependencies.append(.product(name: "OneSignalInAppMessages", package: "OneSignal-XCFramework"))
+}
 
 if !oneSignalDisableLocation {
     oneSignalDependencies.append(.product(name: "OneSignalLocation", package: "OneSignal-XCFramework"))
