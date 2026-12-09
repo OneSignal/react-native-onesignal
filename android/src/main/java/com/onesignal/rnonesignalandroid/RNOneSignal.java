@@ -187,8 +187,10 @@ public class RNOneSignal extends NativeOneSignalSpec
     // apps polling getPaused() don't flood logcat.
     private static boolean inAppMessagesUsable() {
         if (!IN_APP_MESSAGES_AVAILABLE && warnedInAppMessagesExcluded.compareAndSet(false, true)) {
-            Logging.warn("OneSignal.InAppMessages calls are ignored: the module is excluded from this build "
-                    + "(ONESIGNAL_DISABLE_IN_APP_MESSAGES).", null);
+            Logging.warn(
+                    "OneSignal.InAppMessages calls are ignored: the module is excluded from this build "
+                            + "(ONESIGNAL_DISABLE_IN_APP_MESSAGES).",
+                    null);
         }
         return IN_APP_MESSAGES_AVAILABLE;
     }
