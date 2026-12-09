@@ -2,10 +2,9 @@ require 'json'
 package_json = JSON.parse(File.read('package.json'))
 # CocoaPods trunk is read-only, so newer OneSignalXCFramework versions ship only via SPM.
 onesignal_xcframework_version = '5.8.1'
-onesignal_disable_location_env = ENV['ONESIGNAL_DISABLE_LOCATION'].to_s.strip.downcase
-onesignal_disable_location = ['true', '1'].include?(onesignal_disable_location_env)
-onesignal_disable_iam_env = ENV['ONESIGNAL_DISABLE_IN_APP_MESSAGES'].to_s.strip.downcase
-onesignal_disable_iam = ['true', '1'].include?(onesignal_disable_iam_env)
+onesignal_env_flag = ->(name) { ['true', '1'].include?(ENV[name].to_s.strip.downcase) }
+onesignal_disable_location = onesignal_env_flag.call('ONESIGNAL_DISABLE_LOCATION')
+onesignal_disable_in_app_messages = onesignal_env_flag.call('ONESIGNAL_DISABLE_IN_APP_MESSAGES')
 
 Pod::Spec.new do |s|
   s.name           = "react-native-onesignal"
@@ -21,10 +20,14 @@ Pod::Spec.new do |s|
 
   install_modules_dependencies(s)
 
-  if onesignal_disable_location || onesignal_disable_iam
+  if onesignal_disable_location || onesignal_disable_in_app_messages
     s.dependency 'OneSignalXCFramework/OneSignal', onesignal_xcframework_version
-    s.dependency 'OneSignalXCFramework/OneSignalInAppMessages', onesignal_xcframework_version unless onesignal_disable_iam
-    s.dependency 'OneSignalXCFramework/OneSignalLocation', onesignal_xcframework_version unless onesignal_disable_location
+    unless onesignal_disable_in_app_messages
+      s.dependency 'OneSignalXCFramework/OneSignalInAppMessages', onesignal_xcframework_version
+    end
+    unless onesignal_disable_location
+      s.dependency 'OneSignalXCFramework/OneSignalLocation', onesignal_xcframework_version
+    end
   else
     s.dependency 'OneSignalXCFramework', onesignal_xcframework_version
   end

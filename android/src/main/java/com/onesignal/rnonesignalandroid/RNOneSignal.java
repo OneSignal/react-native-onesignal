@@ -70,6 +70,7 @@ import com.onesignal.user.subscriptions.PushSubscriptionChangedState;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.json.JSONException;
 
 public class RNOneSignal extends NativeOneSignalSpec
@@ -77,8 +78,11 @@ public class RNOneSignal extends NativeOneSignalSpec
     public static final String NAME = "OneSignal";
     private static final String LOCATION_MODULE_NOT_AVAILABLE =
             "OneSignal location module is not available. Add the location dependency to use OneSignal.Location.";
-    private static final String IN_APP_MESSAGES_MODULE_NOT_AVAILABLE =
-            "OneSignal in-app messages module is not available. Add the in-app-messages dependency to use OneSignal.InAppMessages.";
+
+    // The SDK loads its modules by this class name, so it is stable and kept by R8.
+    private static final boolean IN_APP_MESSAGES_AVAILABLE =
+            isClassAvailable("com.onesignal.inAppMessages.InAppMessagesModule");
+    private static final AtomicBoolean warnedInAppMessagesExcluded = new AtomicBoolean(false);
 
     private boolean oneSignalInitDone;
     private boolean hasSetPermissionObserver = false;
@@ -170,13 +174,23 @@ public class RNOneSignal extends NativeOneSignalSpec
         Logging.error(LOCATION_MODULE_NOT_AVAILABLE, throwable);
     }
 
-    // Without the in-app-messages module, core's MisconfiguredIAMManager throws on every call.
-    private void runInAppMessages(Runnable action) {
+    private static boolean isClassAvailable(String className) {
         try {
-            action.run();
-        } catch (Throwable t) {
-            Logging.error(IN_APP_MESSAGES_MODULE_NOT_AVAILABLE, t);
+            Class.forName(className, false, RNOneSignal.class.getClassLoader());
+            return true;
+        } catch (ClassNotFoundException e) {
+            return false;
         }
+    }
+
+    // Without the module, core's MisconfiguredIAMManager throws on every call. Warns once so
+    // apps polling getPaused() don't flood logcat.
+    private static boolean inAppMessagesUsable() {
+        if (!IN_APP_MESSAGES_AVAILABLE && warnedInAppMessagesExcluded.compareAndSet(false, true)) {
+            Logging.warn("OneSignal.InAppMessages calls are ignored: the module is excluded from this build "
+                    + "(ONESIGNAL_DISABLE_IN_APP_MESSAGES).", null);
+        }
+        return IN_APP_MESSAGES_AVAILABLE;
     }
 
     // Gated by the has* flags, not oneSignalInitDone, which stays false when init resolved from the
@@ -280,65 +294,58 @@ public class RNOneSignal extends NativeOneSignalSpec
 
     @Override
     public void addInAppMessageClickListener() {
-        if (!hasAddedInAppMessageClickListener) {
-            runInAppMessages(() -> {
-                OneSignal.getInAppMessages().addClickListener(rnInAppClickListener);
-                hasAddedInAppMessageClickListener = true;
-            });
+        if (!hasAddedInAppMessageClickListener && inAppMessagesUsable()) {
+            OneSignal.getInAppMessages().addClickListener(rnInAppClickListener);
+            hasAddedInAppMessageClickListener = true;
         }
     }
 
     @Override
     public void addInAppMessagesLifecycleListener() {
-        if (!hasAddedInAppMessageLifecycleListener) {
-            runInAppMessages(() -> {
-                OneSignal.getInAppMessages().addLifecycleListener(rnInAppLifecycleListener);
-                hasAddedInAppMessageLifecycleListener = true;
-            });
+        if (!hasAddedInAppMessageLifecycleListener && inAppMessagesUsable()) {
+            OneSignal.getInAppMessages().addLifecycleListener(rnInAppLifecycleListener);
+            hasAddedInAppMessageLifecycleListener = true;
         }
     }
 
     @Override
     public void getPaused(Promise promise) {
-        try {
-            promise.resolve(OneSignal.getInAppMessages().getPaused());
-        } catch (Throwable t) {
-            Logging.error(IN_APP_MESSAGES_MODULE_NOT_AVAILABLE, t);
-            // Matches the iOS stub: in-app messages never display without the module.
-            promise.resolve(true);
-        }
+        // An excluded module means no in-app messages can show, matching the iOS SDK stub.
+        promise.resolve(!inAppMessagesUsable() || OneSignal.getInAppMessages().getPaused());
     }
 
     @Override
     public void paused(boolean pause) {
-        runInAppMessages(() -> OneSignal.getInAppMessages().setPaused(pause));
+        if (inAppMessagesUsable()) OneSignal.getInAppMessages().setPaused(pause);
     }
 
     @Override
     public void addTrigger(String key, String value) {
-        runInAppMessages(() -> OneSignal.getInAppMessages().addTrigger(key, value));
+        if (inAppMessagesUsable()) OneSignal.getInAppMessages().addTrigger(key, value);
     }
 
     @Override
     public void addTriggers(ReadableMap triggers) {
-        runInAppMessages(() ->
-                OneSignal.getInAppMessages().addTriggers(RNUtils.convertReadableMapIntoStringMap(triggers)));
+        if (inAppMessagesUsable()) {
+            OneSignal.getInAppMessages().addTriggers(RNUtils.convertReadableMapIntoStringMap(triggers));
+        }
     }
 
     @Override
     public void removeTrigger(String key) {
-        runInAppMessages(() -> OneSignal.getInAppMessages().removeTrigger(key));
+        if (inAppMessagesUsable()) OneSignal.getInAppMessages().removeTrigger(key);
     }
 
     @Override
     public void removeTriggers(ReadableArray keys) {
-        runInAppMessages(() -> OneSignal.getInAppMessages()
-                .removeTriggers(RNUtils.convertReadableArrayIntoStringCollection(keys)));
+        if (inAppMessagesUsable()) {
+            OneSignal.getInAppMessages().removeTriggers(RNUtils.convertReadableArrayIntoStringCollection(keys));
+        }
     }
 
     @Override
     public void clearTriggers() {
-        runInAppMessages(() -> OneSignal.getInAppMessages().clearTriggers());
+        if (inAppMessagesUsable()) OneSignal.getInAppMessages().clearTriggers();
     }
 
     @Override
