@@ -4,7 +4,7 @@
 
 <h1 align="center">OneSignal React Native SDK</h1>
 
-<p align="center">The <a href="https://reactnative.dev/">React Native</a> SDK for <a href="https://onesignal.com/">OneSignal</a>: push notifications, in-app messaging, live activities, and more.</p>
+<p align="center">Push notifications, in-app messages, and Live Activities for React Native apps.</p>
 
 ## Install
 
