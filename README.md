@@ -1,8 +1,10 @@
-# <a href="https://onesignal.com"><img src="https://raw.githubusercontent.com/OneSignal/sdk-shared/main/assets/onesignal_logo_icon.png" alt="OneSignal" height="32" align="absmiddle"></a> OneSignal React Native SDK
+<p align="center">
+  <a href="https://onesignal.com"><img src="https://raw.githubusercontent.com/OneSignal/sdk-shared/main/assets/onesignal_logo_icon.png" alt="OneSignal" width="80"></a>
+</p>
 
-[![npm version](https://img.shields.io/npm/v/react-native-onesignal.svg)](https://www.npmjs.com/package/react-native-onesignal) [![npm downloads](https://img.shields.io/npm/dm/react-native-onesignal.svg)](https://www.npmjs.com/package/react-native-onesignal)
+<h1 align="center">OneSignal React Native SDK</h1>
 
-The [React Native](https://reactnative.dev/) SDK for [OneSignal](https://onesignal.com/), providing push notifications, in-app messaging, live activities, and more.
+<p align="center">The <a href="https://reactnative.dev/">React Native</a> SDK for <a href="https://onesignal.com/">OneSignal</a>: push notifications, in-app messaging, live activities, and more.</p>
 
 ## Install
 
