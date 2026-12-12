@@ -48,6 +48,7 @@ static id OSDecodeNullSentinels(id value) {
   BOOL _hasSetSubscriptionObserver;
   BOOL _hasSetPermissionObserver;
   BOOL _hasSetUserStateObserver;
+  BOOL _hasAddedUserJwtInvalidatedListener;
   BOOL _hasAddedNotificationClickListener;
   BOOL _hasAddedNotificationForegroundLifecycleListener;
   BOOL _hasAddedInAppMessageClickListener;
@@ -113,6 +114,8 @@ RCT_EXPORT_MODULE(OneSignal)
     [self emitOnInAppMessageWillDismiss:body];
   } else if ([name isEqualToString:OSEventString(InAppMessageDidDismiss)]) {
     [self emitOnInAppMessageDidDismiss:body];
+  } else if ([name isEqualToString:OSEventString(UserJwtInvalidated)]) {
+    [self emitOnUserJwtInvalidated:body];
   }
 }
 
@@ -129,13 +132,49 @@ RCT_EXPORT_METHOD(initialize : (NSString *_Nullable)appId) {
   [OneSignal initialize:appId withLaunchOptions:NULL];
 }
 
-RCT_EXPORT_METHOD(login : (NSString *_Nullable)externalId) {
+RCT_EXPORT_METHOD(login : (NSString *_Nullable)externalId
+                  jwt : (NSString *_Nullable)jwt) {
   if (externalId == nil || [externalId length] == 0) {
     [OneSignalLog onesignalLog:ONE_S_LL_ERROR
                        message:@"login called with a nil or empty externalId"];
     return;
   }
-  [OneSignal login:externalId];
+  if (jwt.length > 0) {
+    [OneSignal login:externalId withToken:jwt];
+  } else {
+    [OneSignal login:externalId];
+  }
+}
+
+// Native's parameters are non-optional, so a JS null can't be forwarded.
+RCT_EXPORT_METHOD(updateUserJwt : (NSString *_Nullable)externalId
+                  token : (NSString *_Nullable)token) {
+  if (externalId.length == 0 || token.length == 0) {
+    [OneSignalLog
+        onesignalLog:ONE_S_LL_ERROR
+             message:@"updateUserJwt: externalId and token must be non-empty"];
+    return;
+  }
+  [OneSignal updateUserJwt:externalId withToken:token];
+}
+
+// Added on JS subscribe rather than at init: native replays pending
+// invalidations to a newly added listener, so the bridge holds no events of its
+// own. Re-added on every subscribe so a JS reload, which drops JS listeners
+// while native keeps this one, still gets the replay. The SDK holds listeners
+// weakly; the shared RCTOneSignal instance lives for the process.
+RCT_EXPORT_METHOD(addUserJwtInvalidatedListener) {
+  RCTOneSignal *listener = [RCTOneSignal sharedInstance];
+  [OneSignal removeUserJwtInvalidatedListener:listener];
+  [OneSignal addUserJwtInvalidatedListener:listener];
+  _hasAddedUserJwtInvalidatedListener = true;
+}
+
+RCT_EXPORT_METHOD(removeUserJwtInvalidatedListener) {
+  if (_hasAddedUserJwtInvalidatedListener) {
+    [OneSignal removeUserJwtInvalidatedListener:[RCTOneSignal sharedInstance]];
+    _hasAddedUserJwtInvalidatedListener = false;
+  }
 }
 
 RCT_EXPORT_METHOD(logout) { [OneSignal logout]; }
@@ -594,6 +633,7 @@ RCT_EXPORT_METHOD(displayNotification : (NSString *)notificationId) {
 }
 
 - (void)removeHandlers {
+  [self removeUserJwtInvalidatedListener];
   if (_hasAddedInAppMessageClickListener) {
     [OneSignal.InAppMessages removeClickListener:[RCTOneSignal sharedInstance]];
     _hasAddedInAppMessageClickListener = false;

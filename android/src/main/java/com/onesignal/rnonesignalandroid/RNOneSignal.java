@@ -45,7 +45,9 @@ import com.facebook.react.bridge.ReadableArray;
 import com.facebook.react.bridge.ReadableMap;
 import com.facebook.react.bridge.WritableMap;
 import com.onesignal.Continue;
+import com.onesignal.IUserJwtInvalidatedListener;
 import com.onesignal.OneSignal;
+import com.onesignal.UserJwtInvalidatedEvent;
 import com.onesignal.common.OneSignalWrapper;
 import com.onesignal.debug.LogLevel;
 import com.onesignal.debug.internal.logging.Logging;
@@ -69,7 +71,9 @@ import com.onesignal.user.subscriptions.IPushSubscriptionObserver;
 import com.onesignal.user.subscriptions.PushSubscriptionChangedState;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.json.JSONException;
 
@@ -99,6 +103,58 @@ public class RNOneSignal extends NativeOneSignalSpec
 
     // Static reference to track current instance for cleanup on reload
     private static RNOneSignal currentInstance = null;
+
+    // Process-wide: Android only delivers to listeners registered when the 401 lands and never
+    // replays, so the listener and held events must outlive any one module instance. Holding the
+    // latest event per user until JS subscribes matches the iOS SDK's replay.
+    private static final Object jwtInvalidatedLock = new Object();
+    private static final Set<String> pendingJwtInvalidated = new LinkedHashSet<>();
+    private static RNOneSignal jwtInvalidatedReceiver = null;
+    private static IUserJwtInvalidatedListener jwtInvalidatedListener = null;
+
+    private static void registerUserJwtInvalidatedListener() {
+        synchronized (jwtInvalidatedLock) {
+            if (jwtInvalidatedListener != null) return;
+            IUserJwtInvalidatedListener listener = new IUserJwtInvalidatedListener() {
+                @Override
+                public void onUserJwtInvalidated(UserJwtInvalidatedEvent event) {
+                    synchronized (jwtInvalidatedLock) {
+                        if (jwtInvalidatedReceiver == null) {
+                            pendingJwtInvalidated.add(event.getExternalId());
+                            return;
+                        }
+                        jwtInvalidatedReceiver.sendUserJwtInvalidated(event.getExternalId());
+                    }
+                }
+            };
+            try {
+                OneSignal.addUserJwtInvalidatedListener(listener);
+            } catch (IllegalStateException e) {
+                // Native throws until init has started or after it failed; a later init or
+                // subscribe registers instead.
+                return;
+            }
+            jwtInvalidatedListener = listener;
+        }
+    }
+
+    private static void clearPendingJwtInvalidated(String externalId) {
+        synchronized (jwtInvalidatedLock) {
+            pendingJwtInvalidated.remove(externalId);
+        }
+    }
+
+    private void detachUserJwtInvalidatedReceiver() {
+        synchronized (jwtInvalidatedLock) {
+            if (jwtInvalidatedReceiver == this) jwtInvalidatedReceiver = null;
+        }
+    }
+
+    private void sendUserJwtInvalidated(String externalId) {
+        WritableMap payload = Arguments.createMap();
+        payload.putString("externalId", externalId);
+        emitOnUserJwtInvalidated(payload);
+    }
 
     private final IInAppMessageClickListener rnInAppClickListener = new IInAppMessageClickListener() {
         @Override
@@ -238,6 +294,7 @@ public class RNOneSignal extends NativeOneSignalSpec
     @Override
     public void invalidate() {
         removeObservers();
+        detachUserJwtInvalidatedReceiver();
         notificationWillDisplayCache.clear();
         if (currentInstance == this) {
             currentInstance = null;
@@ -264,6 +321,7 @@ public class RNOneSignal extends NativeOneSignalSpec
         Logging.debug(
                 "OneSignal initialize using context: " + context.getClass().getSimpleName(), null);
         OneSignal.initWithContext(context, appId);
+        registerUserJwtInvalidatedListener();
 
         // Latch only once an app id is present. Without one, and with nothing cached, init fails,
         // so latching would turn a later initialize with a real app id into the no-op branch above
@@ -633,8 +691,41 @@ public class RNOneSignal extends NativeOneSignalSpec
     }
 
     @Override
-    public void login(@Nullable String externalUserId) {
-        OneSignal.login(externalUserId);
+    public void login(@Nullable String externalUserId, @Nullable String jwt) {
+        OneSignal.login(externalUserId, jwt);
+        if (externalUserId != null && jwt != null && !jwt.isEmpty()) {
+            clearPendingJwtInvalidated(externalUserId);
+        }
+    }
+
+    @Override
+    public void updateUserJwt(@Nullable String externalId, @Nullable String token) {
+        // Native ignores a blank token, so keep any held invalidation for this user.
+        if (externalId == null || externalId.isEmpty() || token == null || token.isEmpty()) {
+            Logging.error("updateUserJwt: externalId and token must be non-empty", null);
+            return;
+        }
+        OneSignal.updateUserJwt(externalId, token);
+        clearPendingJwtInvalidated(externalId);
+    }
+
+    @Override
+    public void addUserJwtInvalidatedListener() {
+        // Covers apps that initialize natively and never call initialize() from JS.
+        registerUserJwtInvalidatedListener();
+        // Flushed under the lock so a concurrent invalidation can't overtake older held ones.
+        synchronized (jwtInvalidatedLock) {
+            jwtInvalidatedReceiver = this;
+            for (String externalId : pendingJwtInvalidated) {
+                sendUserJwtInvalidated(externalId);
+            }
+            pendingJwtInvalidated.clear();
+        }
+    }
+
+    @Override
+    public void removeUserJwtInvalidatedListener() {
+        detachUserJwtInvalidatedReceiver();
     }
 
     @Override
