@@ -57,6 +57,11 @@
   [self sendEvent:OSEventString(UserStateChanged) withBody:result];
 }
 
+- (void)onUserJwtInvalidatedWithEvent:(OSUserJwtInvalidatedEvent *_Nonnull)event {
+  [self sendEvent:OSEventString(UserJwtInvalidated)
+         withBody:@{@"externalId" : event.externalId}];
+}
+
 - (void)onPushSubscriptionDidChangeWithState:
     (OSPushSubscriptionChangedState *_Nonnull)state {
   NSMutableDictionary *result = [NSMutableDictionary new];

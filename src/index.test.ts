@@ -12,6 +12,7 @@ import {
   NOTIFICATION_WILL_DISPLAY,
   PERMISSION_CHANGED,
   SUBSCRIPTION_CHANGED,
+  USER_JWT_INVALIDATED,
   USER_STATE_CHANGED,
 } from './constants/events';
 import { IOS_NULL_SENTINEL } from './constants/internal';
@@ -189,7 +190,7 @@ describe('OneSignal', () => {
   describe('login', () => {
     test('should login with externalId', () => {
       OneSignal.login('external-123');
-      expect(mockRNOneSignal.login).toHaveBeenCalledWith('external-123');
+      expect(mockRNOneSignal.login).toHaveBeenCalledWith('external-123', null);
     });
 
     test('should not login if native module is not loaded', () => {
@@ -200,18 +201,62 @@ describe('OneSignal', () => {
 
     test('should forward a null externalId to native', () => {
       OneSignal.login(null as unknown as string);
-      expect(mockRNOneSignal.login).toHaveBeenCalledWith(null);
+      expect(mockRNOneSignal.login).toHaveBeenCalledWith(null, null);
     });
 
     test('should forward an empty externalId to native', () => {
       OneSignal.login('');
-      expect(mockRNOneSignal.login).toHaveBeenCalledWith('');
+      expect(mockRNOneSignal.login).toHaveBeenCalledWith('', null);
     });
 
     test('should not forward a non-string externalId to native', () => {
       OneSignal.login(42 as unknown as string);
       expect(mockRNOneSignal.login).not.toHaveBeenCalled();
       expect(errorSpy).toHaveBeenCalledWith('[OneSignal] login: externalId must be a string');
+    });
+
+    test('should pass the JWT to native login', () => {
+      OneSignal.login('external-123', 'test-jwt');
+      expect(mockRNOneSignal.login).toHaveBeenCalledWith('external-123', 'test-jwt');
+    });
+
+    test('should send an empty JWT as null', () => {
+      OneSignal.login('external-123', '');
+      expect(mockRNOneSignal.login).toHaveBeenCalledWith('external-123', null);
+    });
+
+    test('should not forward a non-string JWT to native', () => {
+      OneSignal.login('external-123', 42 as unknown as string);
+      expect(mockRNOneSignal.login).not.toHaveBeenCalled();
+      expect(errorSpy).toHaveBeenCalledWith('[OneSignal] login: jwt must be a string');
+    });
+  });
+
+  describe('updateUserJwt', () => {
+    test('should update the user JWT', () => {
+      OneSignal.updateUserJwt('external-123', 'test-jwt');
+      expect(mockRNOneSignal.updateUserJwt).toHaveBeenCalledWith('external-123', 'test-jwt');
+    });
+
+    test('should not update if native module is not loaded', () => {
+      isNativeLoadedSpy.mockReturnValue(false);
+      OneSignal.updateUserJwt('external-123', 'test-jwt');
+      expect(mockRNOneSignal.updateUserJwt).not.toHaveBeenCalled();
+    });
+
+    test('should forward blank values to native', () => {
+      OneSignal.updateUserJwt('', undefined as unknown as string);
+      expect(mockRNOneSignal.updateUserJwt).toHaveBeenCalledWith('', null);
+    });
+
+    test('should not forward non-string values to native', () => {
+      OneSignal.updateUserJwt(42 as unknown as string, 'test-jwt');
+      OneSignal.updateUserJwt('external-123', {} as unknown as string);
+      expect(mockRNOneSignal.updateUserJwt).not.toHaveBeenCalled();
+      expect(errorSpy).toHaveBeenCalledWith(
+        '[OneSignal] updateUserJwt: externalId must be a string',
+      );
+      expect(errorSpy).toHaveBeenCalledWith('[OneSignal] updateUserJwt: token must be a string');
     });
   });
 
@@ -802,6 +847,82 @@ describe('OneSignal', () => {
         const listener = vi.fn();
         OneSignal.User.removeEventListener('change', listener);
         expect(removeEventManagerListenerSpy).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('userJwtInvalidated listener', () => {
+      test('should register the native listener after the first JS listener', () => {
+        const listener = vi.fn();
+        mockRNOneSignal.addUserJwtInvalidatedListener.mockImplementation(() => {
+          dispatchEvent(USER_JWT_INVALIDATED, { externalId: 'user-1' });
+        });
+
+        OneSignal.User.addEventListener('userJwtInvalidated', listener);
+
+        expect(helpers.isValidCallback).toHaveBeenCalledWith(listener);
+        expect(listener).toHaveBeenCalledWith({ externalId: 'user-1' });
+        expect(mockRNOneSignal.addUserStateObserver).not.toHaveBeenCalled();
+        OneSignal.User.removeEventListener('userJwtInvalidated', listener);
+        mockRNOneSignal.addUserJwtInvalidatedListener.mockReset();
+      });
+
+      test('should register once for several listeners and release after the last', () => {
+        const first = vi.fn();
+        const second = vi.fn();
+
+        OneSignal.User.addEventListener('userJwtInvalidated', first);
+        OneSignal.User.addEventListener('userJwtInvalidated', second);
+        expect(mockRNOneSignal.addUserJwtInvalidatedListener).toHaveBeenCalledOnce();
+
+        OneSignal.User.removeEventListener('userJwtInvalidated', first);
+        expect(mockRNOneSignal.removeUserJwtInvalidatedListener).not.toHaveBeenCalled();
+        dispatchEvent(USER_JWT_INVALIDATED, { externalId: 'user-1' });
+        expect(first).not.toHaveBeenCalled();
+        expect(second).toHaveBeenCalledWith({ externalId: 'user-1' });
+
+        OneSignal.User.removeEventListener('userJwtInvalidated', second);
+        expect(mockRNOneSignal.removeUserJwtInvalidatedListener).toHaveBeenCalledOnce();
+      });
+
+      test('should register again on the next add after release', () => {
+        const listener = vi.fn();
+
+        OneSignal.User.addEventListener('userJwtInvalidated', listener);
+        OneSignal.User.removeEventListener('userJwtInvalidated', listener);
+        OneSignal.User.addEventListener('userJwtInvalidated', listener);
+
+        expect(mockRNOneSignal.addUserJwtInvalidatedListener).toHaveBeenCalledTimes(2);
+        OneSignal.User.removeEventListener('userJwtInvalidated', listener);
+      });
+
+      test('should not release when removing a listener that was never added', () => {
+        OneSignal.User.removeEventListener('userJwtInvalidated', vi.fn());
+        expect(mockRNOneSignal.removeUserJwtInvalidatedListener).not.toHaveBeenCalled();
+      });
+
+      test('should keep userJwtInvalidated separate from change', () => {
+        const jwtListener = vi.fn();
+        const changeListener = vi.fn();
+
+        OneSignal.User.addEventListener('userJwtInvalidated', jwtListener);
+        OneSignal.User.addEventListener('change', changeListener);
+        dispatchEvent(USER_JWT_INVALIDATED, { externalId: 'user-1' });
+
+        expect(jwtListener).toHaveBeenCalledOnce();
+        expect(changeListener).not.toHaveBeenCalled();
+        OneSignal.User.removeEventListener('userJwtInvalidated', jwtListener);
+        OneSignal.User.removeEventListener('change', changeListener);
+      });
+
+      test('should not register if native module is not loaded', () => {
+        isNativeLoadedSpy.mockReturnValue(false);
+        const listener = vi.fn();
+
+        OneSignal.User.addEventListener('userJwtInvalidated', listener);
+        OneSignal.User.removeEventListener('userJwtInvalidated', listener);
+
+        expect(mockRNOneSignal.addUserJwtInvalidatedListener).not.toHaveBeenCalled();
+        expect(mockRNOneSignal.removeUserJwtInvalidatedListener).not.toHaveBeenCalled();
       });
     });
 
