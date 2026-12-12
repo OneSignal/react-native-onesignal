@@ -71,6 +71,7 @@ export default function HomeScreen() {
           language={os.language}
           onLogin={os.loginUser}
           onLogout={os.logoutUser}
+          onUpdateUserJwt={os.updateUserJwt}
           onSetLanguage={os.setLanguage}
         />
 

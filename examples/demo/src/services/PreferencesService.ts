@@ -4,6 +4,7 @@ const KEYS = {
   CONSENT_REQUIRED: 'onesignal_consent_required',
   PRIVACY_CONSENT: 'onesignal_privacy_consent',
   EXTERNAL_USER_ID: 'onesignal_external_user_id',
+  JWT: 'onesignal_jwt',
   LOCATION_SHARED: 'onesignal_location_shared',
   IAM_PAUSED: 'onesignal_iam_paused',
   LANGUAGE: 'onesignal_language',
@@ -46,6 +47,18 @@ class PreferencesService {
       await AsyncStorage.removeItem(KEYS.EXTERNAL_USER_ID);
     } else {
       await AsyncStorage.setItem(KEYS.EXTERNAL_USER_ID, userId);
+    }
+  }
+
+  async getJwt(): Promise<string | null> {
+    return AsyncStorage.getItem(KEYS.JWT);
+  }
+
+  async setJwt(jwt: string | null): Promise<void> {
+    if (jwt) {
+      await AsyncStorage.setItem(KEYS.JWT, jwt);
+    } else {
+      await AsyncStorage.removeItem(KEYS.JWT);
     }
   }
 
