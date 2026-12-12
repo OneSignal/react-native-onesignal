@@ -137,7 +137,6 @@ The demo uses Google Sans Flex (static Regular, Medium, SemiBold, Bold files in 
   - `ONESIGNAL_APP_ID` -- app id passed to `OneSignal.initialize(...)`.
   - `ONESIGNAL_API_KEY` -- REST key used by `OneSignalApiService` for sends and Live Activity update/end.
   - `ONESIGNAL_ANDROID_CHANNEL_ID` -- channel id sent with the WITH SOUND push (`android_channel_id`).
-  - `SHOW_JWT` -- reserved for the JWT UI (exported from `src/config.ts`); no effect until the SDK exposes JWT APIs.
 - An empty `ONESIGNAL_APP_ID` falls back to the shared demo app `1154c350-e715-4b71-a58b-1b84b6745baa`.
 
 ---
@@ -148,7 +147,8 @@ Use the `OneSignal` object from `react-native-onesignal`:
 
 | Operation                         | SDK Call                                                  |
 | --------------------------------- | --------------------------------------------------------- |
-| LoginUser(externalUserId)         | `OneSignal.login(externalUserId)`                         |
+| LoginUser(externalUserId, jwt?)   | `OneSignal.login(externalUserId, jwt)`                    |
+| UpdateUserJwt(id, token)          | `OneSignal.updateUserJwt(id, token)`                      |
 | LogoutUser()                      | `OneSignal.logout()`                                      |
 | AddAlias(label, id)               | `OneSignal.User.addAlias(label, id)`                      |
 | AddAliases(aliases)               | `OneSignal.User.addAliases(aliases)`                      |
@@ -226,6 +226,7 @@ Observers (cleanup in `useEffect` return):
 OneSignal.User.pushSubscription.addEventListener('change', handler);
 OneSignal.Notifications.addEventListener('permissionChange', handler);
 OneSignal.User.addEventListener('change', handler);
+OneSignal.User.addEventListener('userJwtInvalidated', handler);
 ```
 
 ### Foreground notification handler
@@ -238,7 +239,7 @@ OneSignal.User.addEventListener('change', handler);
 
 - State lives in a single `OneSignalProvider` exposed via `useOneSignal()` (`src/hooks/useOneSignal.ts`). No Context+reducer, no repository class. The hook uses many `useState` hooks internally.
 - SDK init: all SDK init, listeners, and state restoration happen inside `useOneSignal.ts` in a `useEffect` (after first render). `App.tsx` only sets up navigation, `TooltipHelper.init()`, and the `OneSignalProvider` + `ToastProvider` wrappers.
-- Restoration order: consent flags BEFORE `OneSignal.initialize(...)`; IAM paused + location shared AFTER initialize; `OneSignal.login(storedExternalUserId)` after initialize if cached.
+- Restoration order: consent flags BEFORE `OneSignal.initialize(...)`; IAM paused + location shared AFTER initialize; `OneSignal.login(storedExternalUserId, cachedJwt)` after initialize if cached (jwt omitted when none is cached).
 - Stale-result protection: `requestSequenceRef` in the hook drops out-of-date REST results from rapid back-to-back fetches.
 - REST client: `OneSignalApiService` singleton for push sends, user fetch, and Live Activity update/end.
 - Initialize SDK from the hook's effect, fetch tooltips in background (non-blocking) from `App.tsx`.
@@ -247,6 +248,7 @@ OneSignal.User.addEventListener('change', handler);
 
 - `PreferencesService` wraps `AsyncStorage`
 - Selected language is persisted for the User section dropdown only; the native SDK keeps its own language, so it is not re-applied on launch. Login and logout reset the picker to Device Default by clearing the cached value only. They don't call `setLanguage`, since `''` sends the device language and would overwrite the user's backend value.
+- The JWT from Login and Update User JWT is cached for the signed user fetch. It is cleared on logout and when `userJwtInvalidated` fires for the current user.
 - Triggers list (`triggersList`) is NOT persisted
 
 ### SDK State Restoration
@@ -264,14 +266,14 @@ Then AFTER initialize:
 ```typescript
 OneSignal.InAppMessages.setPaused(cachedPausedStatus);
 OneSignal.Location.setShared(cachedLocationShared);
-if (storedExternalUserId) OneSignal.login(storedExternalUserId);
+if (storedExternalUserId) OneSignal.login(storedExternalUserId, cachedJwt ?? undefined);
 ```
 
 External ID is read in `useOneSignal.ts` during init (via `OneSignal.User.getExternalId()`) and via the user-change listener; there is no `AppContextProvider`.
 
 ### REST API service
 
-- `OneSignalApiService` singleton in `src/services/` -- used for push sends (`sendNotification`, `sendCustomNotification`), user fetch (`fetchUser`), and Live Activity `update`/`end`.
+- `OneSignalApiService` singleton in `src/services/` -- used for push sends (`sendNotification`, `sendCustomNotification`), user fetch (`fetchUser`), and Live Activity `update`/`end`. With a cached JWT, `fetchUser` uses the signed `GET /users/by/external_id/{id}` lookup with `Authorization: Bearer`; otherwise it looks up by `onesignal_id`.
 
 ---
 
@@ -308,8 +310,8 @@ External ID is read in `useOneSignal.ts` during init (via `OneSignal.User.getExt
 - The home screen owns layout + `TooltipModal` only. Tooltip visibility is a single local `tooltipOpen` boolean; action dialog state never lives here or in the OneSignal provider.
 - Sections render `Modal` components as siblings of `SectionCard`, with one local `useState` boolean per dialog (`open`, `loginOpen`, `addOpen`, `removeOpen`, ...). Section button press sets the flag; modal `onSubmit` calls the SDK callback received via props, then closes the modal and (where applicable) calls `showSnackbar`.
 - All modals use the RN `Modal` component with `AppDialogStyles.backdrop` (`padding: 16`) and `AppDialogStyles.container` from `src/theme.ts`. `MultiSelectRemoveModal` uses custom checkbox rows with `TouchableOpacity` + icon (RN has no cross-platform built-in `Checkbox`). JSON parsing via `JSON.parse` returns `Record<string, unknown>` for Track Event.
-- Shared modal primitives live in `src/components/modals/` (`SingleInputModal`, `PairInputModal`, `MultiPairInputModal`, `MultiSelectRemoveModal`, `OutcomeModal`, `TrackEventModal`, `CustomNotificationModal`, `TooltipModal`).
-- Login: there is no dedicated `LoginModal`. `UserSection.tsx` uses `SingleInputModal` for the login user-id prompt.
+- Shared modal primitives live in `src/components/modals/` (`SingleInputModal`, `PairInputModal`, `MultiPairInputModal`, `MultiSelectRemoveModal`, `OutcomeModal`, `TrackEventModal`, `CustomNotificationModal`, `TooltipModal`, `UserJwtModal`).
+- Login and Update User JWT both use `UserJwtModal` (External User Id plus a multi-line JWT field) in `UserSection.tsx`. The JWT UI always shows; there is no `SHOW_JWT` flag.
 - Do not centralize action dialogs in a `DialogState` union on the home screen and do not lift dialog visibility into the OneSignal provider.
 
 ### Accessibility (Appium)
@@ -420,7 +422,8 @@ examples/demo/
 │       │   ├── OutcomeModal.tsx
 │       │   ├── TrackEventModal.tsx
 │       │   ├── CustomNotificationModal.tsx
-│       │   └── TooltipModal.tsx
+│       │   ├── TooltipModal.tsx
+│       │   └── UserJwtModal.tsx
 │       └── sections/
 │           ├── AppSection.tsx
 │           ├── UserSection.tsx

@@ -30,13 +30,11 @@ Then set your values in `.env`:
 ONESIGNAL_APP_ID=
 ONESIGNAL_API_KEY=your-onesignal-api-key
 ONESIGNAL_ANDROID_CHANNEL_ID=
-SHOW_JWT=false
 ```
 
 - `ONESIGNAL_APP_ID`: optional. Empty uses the shared demo app.
 - `ONESIGNAL_API_KEY`: REST API key, used to update and end live activities. Sending notifications from the demo doesn't need it.
 - `ONESIGNAL_ANDROID_CHANNEL_ID`: optional Android notification channel for the sound test notification. Falls back to a built-in default channel.
-- `SHOW_JWT`: reserved for the identity verification (JWT) UI. Has no effect until the React Native SDK exposes the JWT APIs.
 
 The OneSignal app needs FCM (Android) and APNs (iOS) credentials for `com.onesignal.example`. On Android, build with `-PDEMO_BUNDLE_ID=<package>` to use a different package.
 
