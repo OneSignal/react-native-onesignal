@@ -286,8 +286,12 @@ function useOneSignalState(): UseOneSignalReturn {
     // cached copy too; otherwise the signed fetch keeps sending a rejected bearer.
     const jwtInvalidatedHandler = async (event: UserJwtInvalidatedEvent) => {
       log.show(`JWT invalidated: ${event.externalId}`);
-      if (event.externalId === (await preferences.getExternalUserId())) {
-        await preferences.setJwt(null);
+      try {
+        if (event.externalId === (await preferences.getExternalUserId())) {
+          await preferences.setJwt(null);
+        }
+      } catch (err) {
+        log.error(`Failed to clear cached JWT: ${String(err)}`);
       }
     };
 
@@ -418,8 +422,8 @@ function useOneSignalState(): UseOneSignalReturn {
     const jwtToCache = jwtToCacheOnLogin(nextExternalUserId, cachedExternalId, jwt);
     if (nextExternalUserId === cachedExternalId) {
       // Same user: native emits no user change and keeps its token when none is passed.
-      OneSignal.login(nextExternalUserId, jwt);
       if (jwtToCache !== undefined) await preferences.setJwt(jwtToCache);
+      OneSignal.login(nextExternalUserId, jwt);
       await resetLanguagePicker();
       log.info(`Logged in as: ${nextExternalUserId}`);
       await fetchUserDataFromApi(true);
@@ -435,9 +439,10 @@ function useOneSignalState(): UseOneSignalReturn {
     setIsLoading(true);
 
     try {
-      OneSignal.login(nextExternalUserId, jwt);
+      // fetchUserDataFromApi reads these back, and the user change can arrive right after login.
       await preferences.setExternalUserId(nextExternalUserId);
       await preferences.setJwt(jwtToCache ?? null);
+      OneSignal.login(nextExternalUserId, jwt);
       setExternalUserId(nextExternalUserId);
       await resetLanguagePicker();
       log.info(`Logged in as: ${nextExternalUserId}`);

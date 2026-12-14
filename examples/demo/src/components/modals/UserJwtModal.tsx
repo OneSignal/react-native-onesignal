@@ -72,7 +72,7 @@ export default function UserJwtModal({
         onChangeText={setExternalId}
         autoCapitalize="none"
         autoCorrect={false}
-        autoFocus
+        autoFocus={!initialExternalId}
         testID={externalIdTestID}
       />
       <DialogInput
@@ -82,6 +82,7 @@ export default function UserJwtModal({
         autoCapitalize="none"
         autoCorrect={false}
         multiline
+        autoFocus={!!initialExternalId}
         testID={tokenTestID}
       />
     </Dialog>
