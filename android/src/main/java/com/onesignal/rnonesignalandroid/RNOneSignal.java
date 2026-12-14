@@ -316,6 +316,7 @@ public class RNOneSignal extends NativeOneSignalSpec
 
         if (oneSignalInitDone) {
             Logging.debug("Already initialized the OneSignal React-Native SDK", null);
+            registerUserJwtInvalidatedListener();
             return;
         }
 
@@ -699,7 +700,14 @@ public class RNOneSignal extends NativeOneSignalSpec
 
     @Override
     public void login(@Nullable String externalUserId, @Nullable String jwt) {
-        OneSignal.login(externalUserId, jwt);
+        try {
+            OneSignal.login(externalUserId, jwt);
+        } catch (IllegalStateException e) {
+            // Native throws before init has started or after it failed; escaping a TurboModule
+            // void method would crash the app.
+            Logging.error("login failed", e);
+            return;
+        }
         if (externalUserId != null && jwt != null && !jwt.isEmpty()) {
             answerJwtAsk(externalUserId);
         }
@@ -712,7 +720,14 @@ public class RNOneSignal extends NativeOneSignalSpec
             Logging.error("updateUserJwt: externalId and token must be non-empty", null);
             return;
         }
-        OneSignal.updateUserJwt(externalId, token);
+        try {
+            OneSignal.updateUserJwt(externalId, token);
+        } catch (IllegalStateException e) {
+            // Same pre-init throw as login; the held invalidation stays so a later subscribe
+            // re-asks.
+            Logging.error("updateUserJwt failed", e);
+            return;
+        }
         answerJwtAsk(externalId);
     }
 
