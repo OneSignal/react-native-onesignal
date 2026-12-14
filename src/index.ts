@@ -495,8 +495,8 @@ export namespace OneSignal {
      * Add a callback for a User event.
      * - `change`: the OneSignal user state changed. When using it to retrieve the onesignalId, check the externalId as
      *   well to confirm the values are associated with the expected user.
-     * - `userJwtInvalidated`: the SDK needs a JWT for `externalId`, because the current one was rejected or expired or
-     *   because a login owes one. Fetch a fresh one from your backend and pass it to `OneSignal.updateUserJwt`. The event
+     * - `userJwtInvalidated`: the SDK needs a JWT for `externalId`, because the current one was rejected or expired, or
+     *   on iOS because a login gave none. Fetch a fresh one from your backend and pass it to `OneSignal.updateUserJwt`. The event
      *   repeats on each new subscription until a token is supplied, and `externalId` may not be the current user.
      */
     export function addEventListener(...[event, listener]: UserListeners): void {

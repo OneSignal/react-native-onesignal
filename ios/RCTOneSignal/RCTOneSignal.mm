@@ -61,7 +61,7 @@
 // Native replays unanswered asks asynchronously on every add, and removing the
 // listener doesn't cancel a queued replay. Rapid subscribe, unsubscribe,
 // subscribe (StrictMode) would deliver the same ask twice, so each ask goes out
-// once per subscribe until a token answers it.
+// once per subscribe until a token or a login for that user resets it.
 - (void)beginUserJwtInvalidatedSubscription {
   @synchronized(self) {
     _deliveredJwtAsks = [NSMutableSet new];

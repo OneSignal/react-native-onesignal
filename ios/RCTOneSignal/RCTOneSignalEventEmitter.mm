@@ -139,9 +139,11 @@ RCT_EXPORT_METHOD(login : (NSString *_Nullable)externalId
                        message:@"login called with a nil or empty externalId"];
     return;
   }
+  // Before the native call: a tokenless login can ask again synchronously, and
+  // that ask must not be filtered as already delivered.
+  [[RCTOneSignal sharedInstance] userJwtAnswered:externalId];
   if (jwt.length > 0) {
     [OneSignal login:externalId withToken:jwt];
-    [[RCTOneSignal sharedInstance] userJwtAnswered:externalId];
   } else {
     [OneSignal login:externalId];
   }
