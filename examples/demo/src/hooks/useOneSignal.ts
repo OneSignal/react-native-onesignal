@@ -29,6 +29,7 @@ import { NotificationType } from '../models/NotificationType';
 import { log } from '../services/LogService';
 import OneSignalApiService from '../services/OneSignalApiService';
 import PreferencesService from '../services/PreferencesService';
+import { jwtToCacheOnLogin, selectLookup } from './userIdentity';
 
 function resolveAppId(): string {
   return ONESIGNAL_APP_ID?.trim() || DEFAULT_APP_ID;
@@ -140,27 +141,21 @@ function useOneSignalState(): UseOneSignalReturn {
 
   const requestSequenceRef = useRef(0);
 
-  const fetchUserDataFromApi = useCallback(async () => {
+  // Refreshes replace the lists; other fetches merge so local edits the server hasn't
+  // reflected yet stay visible.
+  const fetchUserDataFromApi = useCallback(async (replace = false) => {
     const requestId = requestSequenceRef.current + 1;
     requestSequenceRef.current = requestId;
     setIsLoading(true);
 
     try {
-      // Identity Verification apps reject unauthenticated lookups, and a logged-in user there
-      // always has a JWT, so a cached token selects the signed lookup.
-      const [cachedExternalId, cachedJwt] = await Promise.all([
+      const [cachedExternalId, cachedJwt, onesignalId] = await Promise.all([
         preferences.getExternalUserId(),
         preferences.getJwt(),
+        OneSignal.User.getOnesignalId(),
       ]);
-      let lookup: Parameters<typeof apiService.fetchUser>[0];
-      if (cachedExternalId && cachedJwt) {
-        lookup = { externalId: cachedExternalId, jwt: cachedJwt };
-      } else {
-        const onesignalId = await OneSignal.User.getOnesignalId();
-        if (!onesignalId || requestSequenceRef.current !== requestId) return;
-        lookup = { onesignalId };
-      }
-      if (requestSequenceRef.current !== requestId) return;
+      const lookup = selectLookup(cachedExternalId, cachedJwt, onesignalId);
+      if (!lookup || requestSequenceRef.current !== requestId) return;
 
       const userData = await apiService.fetchUser(lookup);
       if (!userData || requestSequenceRef.current !== requestId) return;
@@ -169,10 +164,17 @@ function useOneSignalState(): UseOneSignalReturn {
 
       if (requestSequenceRef.current !== requestId) return;
 
-      setAliasesList((prev) => mergePairs(prev, userData.aliases));
-      setTagsList((prev) => mergePairs(prev, userData.tags));
-      setEmailsList((prev) => mergeUnique(prev, userData.emails));
-      setSmsNumbersList((prev) => mergeUnique(prev, userData.smsNumbers));
+      if (replace) {
+        setAliasesList(Object.entries(userData.aliases));
+        setTagsList(Object.entries(userData.tags));
+        setEmailsList(userData.emails);
+        setSmsNumbersList(userData.smsNumbers);
+      } else {
+        setAliasesList((prev) => mergePairs(prev, userData.aliases));
+        setTagsList((prev) => mergePairs(prev, userData.tags));
+        setEmailsList((prev) => mergeUnique(prev, userData.emails));
+        setSmsNumbersList((prev) => mergeUnique(prev, userData.smsNumbers));
+      }
       setExternalUserId(externalId ?? userData.externalId);
     } catch (err) {
       console.error(`Fetch user error: ${String(err)}`);
@@ -281,7 +283,7 @@ function useOneSignalState(): UseOneSignalReturn {
     };
 
     // The tester recovers with Update User JWT. Native has already dropped the token, so drop the
-    // cached copy too; otherwise the next launch's login sends it again.
+    // cached copy too; otherwise the signed fetch keeps sending a rejected bearer.
     const jwtInvalidatedHandler = async (event: UserJwtInvalidatedEvent) => {
       log.show(`JWT invalidated: ${event.externalId}`);
       if (event.externalId === (await preferences.getExternalUserId())) {
@@ -305,7 +307,6 @@ function useOneSignalState(): UseOneSignalReturn {
         preferences.getLanguage(),
       ]);
       const storedExternalUserId = (await preferences.getExternalUserId()) ?? undefined;
-      const storedJwt = (await preferences.getJwt()) ?? undefined;
       if (cancelled) return;
 
       apiService.setAppId(nextAppId);
@@ -323,8 +324,10 @@ function useOneSignalState(): UseOneSignalReturn {
       OneSignal.InAppMessages.setPaused(nextIamPaused);
       OneSignal.Location.setShared(nextLocationShared);
 
+      // Native persists its own token. Passing the cached copy would put back a token that was
+      // just invalidated and clear the invalidation held for the listener below.
       if (storedExternalUserId) {
-        OneSignal.login(storedExternalUserId, storedJwt);
+        OneSignal.login(storedExternalUserId);
       }
 
       OneSignal.InAppMessages.addEventListener('willDisplay', handleIamWillDisplay);
@@ -411,12 +414,15 @@ function useOneSignalState(): UseOneSignalReturn {
   };
 
   const loginUser = async (nextExternalUserId: string, jwt?: string) => {
-    if (nextExternalUserId === (await preferences.getExternalUserId())) {
+    const cachedExternalId = await preferences.getExternalUserId();
+    const jwtToCache = jwtToCacheOnLogin(nextExternalUserId, cachedExternalId, jwt);
+    if (nextExternalUserId === cachedExternalId) {
       // Same user: native emits no user change and keeps its token when none is passed.
       OneSignal.login(nextExternalUserId, jwt);
-      if (jwt) await preferences.setJwt(jwt);
+      if (jwtToCache !== undefined) await preferences.setJwt(jwtToCache);
+      await resetLanguagePicker();
       log.info(`Logged in as: ${nextExternalUserId}`);
-      await fetchUserDataFromApi();
+      await fetchUserDataFromApi(true);
       return;
     }
 
@@ -431,7 +437,7 @@ function useOneSignalState(): UseOneSignalReturn {
     try {
       OneSignal.login(nextExternalUserId, jwt);
       await preferences.setExternalUserId(nextExternalUserId);
-      await preferences.setJwt(jwt ?? null);
+      await preferences.setJwt(jwtToCache ?? null);
       setExternalUserId(nextExternalUserId);
       await resetLanguagePicker();
       log.info(`Logged in as: ${nextExternalUserId}`);
@@ -472,7 +478,7 @@ function useOneSignalState(): UseOneSignalReturn {
     log.info(`Updated JWT for: ${targetExternalUserId}`);
     if (targetExternalUserId === (await preferences.getExternalUserId())) {
       await preferences.setJwt(token);
-      await fetchUserDataFromApi();
+      await fetchUserDataFromApi(true);
     }
   };
 

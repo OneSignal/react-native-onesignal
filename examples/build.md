@@ -239,7 +239,7 @@ OneSignal.User.addEventListener('userJwtInvalidated', handler);
 
 - State lives in a single `OneSignalProvider` exposed via `useOneSignal()` (`src/hooks/useOneSignal.ts`). No Context+reducer, no repository class. The hook uses many `useState` hooks internally.
 - SDK init: all SDK init, listeners, and state restoration happen inside `useOneSignal.ts` in a `useEffect` (after first render). `App.tsx` only sets up navigation, `TooltipHelper.init()`, and the `OneSignalProvider` + `ToastProvider` wrappers.
-- Restoration order: consent flags BEFORE `OneSignal.initialize(...)`; IAM paused + location shared AFTER initialize; `OneSignal.login(storedExternalUserId, cachedJwt)` after initialize if cached (jwt omitted when none is cached).
+- Restoration order: consent flags BEFORE `OneSignal.initialize(...)`; IAM paused + location shared AFTER initialize; `OneSignal.login(storedExternalUserId)` after initialize if cached. The cached JWT is never passed here: native persists its own token, and passing a just-invalidated one would put it back and drop the invalidation held for the listener.
 - Stale-result protection: `requestSequenceRef` in the hook drops out-of-date REST results from rapid back-to-back fetches.
 - REST client: `OneSignalApiService` singleton for push sends, user fetch, and Live Activity update/end.
 - Initialize SDK from the hook's effect, fetch tooltips in background (non-blocking) from `App.tsx`.
@@ -248,7 +248,7 @@ OneSignal.User.addEventListener('userJwtInvalidated', handler);
 
 - `PreferencesService` wraps `AsyncStorage`
 - Selected language is persisted for the User section dropdown only; the native SDK keeps its own language, so it is not re-applied on launch. Login and logout reset the picker to Device Default by clearing the cached value only. They don't call `setLanguage`, since `''` sends the device language and would overwrite the user's backend value.
-- The JWT from Login and Update User JWT is cached for the signed user fetch. It is cleared on logout and when `userJwtInvalidated` fires for the current user.
+- The JWT from Login is cached for the signed user fetch, and so is the Update User JWT token when its external ID is the current user. A same-user login with no token keeps the cached JWT. It is cleared on logout, on a different-user login without a token, and when `userJwtInvalidated` fires for the current user.
 - Triggers list (`triggersList`) is NOT persisted
 
 ### SDK State Restoration
@@ -266,14 +266,15 @@ Then AFTER initialize:
 ```typescript
 OneSignal.InAppMessages.setPaused(cachedPausedStatus);
 OneSignal.Location.setShared(cachedLocationShared);
-if (storedExternalUserId) OneSignal.login(storedExternalUserId, cachedJwt ?? undefined);
+if (storedExternalUserId) OneSignal.login(storedExternalUserId);
 ```
 
 External ID is read in `useOneSignal.ts` during init (via `OneSignal.User.getExternalId()`) and via the user-change listener; there is no `AppContextProvider`.
 
 ### REST API service
 
-- `OneSignalApiService` singleton in `src/services/` -- used for push sends (`sendNotification`, `sendCustomNotification`), user fetch (`fetchUser`), and Live Activity `update`/`end`. With a cached JWT, `fetchUser` uses the signed `GET /users/by/external_id/{id}` lookup with `Authorization: Bearer`; otherwise it looks up by `onesignal_id`.
+- `OneSignalApiService` singleton in `src/services/` -- used for push sends (`sendNotification`, `sendCustomNotification`), user fetch (`fetchUser`), and Live Activity `update`/`end`. `fetchUser` takes a lookup chosen by `selectLookup` (`src/hooks/userIdentity.ts`), which `fetchUserDataFromApi` calls: with both a cached external ID and a cached JWT it is the signed `GET /users/by/external_id/{id}` with `Authorization: Bearer`; otherwise it looks up by `onesignal_id`. A failed fetch logs the lookup and status to the log view, never the bearer.
+- A same-user login and Update User JWT for the current user replace the aliases, tags, emails and SMS lists from the response. Other fetches merge into them.
 
 ---
 
@@ -401,7 +402,8 @@ examples/demo/
 │   │   ├── Clipboard.ts
 │   │   └── TooltipHelper.ts
 │   ├── hooks/
-│   │   └── useOneSignal.ts
+│   │   ├── useOneSignal.ts
+│   │   └── userIdentity.ts
 │   ├── screens/
 │   │   ├── HomeScreen.tsx
 │   │   └── SecondaryScreen.tsx
