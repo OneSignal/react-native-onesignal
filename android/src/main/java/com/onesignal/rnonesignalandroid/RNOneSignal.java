@@ -104,11 +104,11 @@ public class RNOneSignal extends NativeOneSignalSpec
     // Static reference to track current instance for cleanup on reload
     private static RNOneSignal currentInstance = null;
 
-    // Process-wide: Android only delivers to listeners registered when the 401 lands and never
-    // replays, so the listener and held events must outlive any one module instance. Holding the
-    // latest event per user until JS subscribes matches the iOS SDK's replay.
+    // Process-wide: Android notifies only the listeners registered when the 401 lands, never
+    // replays, and won't ask again for that user until a token is stored. The set holds unanswered
+    // asks, replayed on every JS subscribe like the iOS SDK, so a reload still hears them.
     private static final Object jwtInvalidatedLock = new Object();
-    private static final Set<String> pendingJwtInvalidated = new LinkedHashSet<>();
+    private static final Set<String> unansweredJwtAsks = new LinkedHashSet<>();
     private static RNOneSignal jwtInvalidatedReceiver = null;
     private static IUserJwtInvalidatedListener jwtInvalidatedListener = null;
 
@@ -119,8 +119,9 @@ public class RNOneSignal extends NativeOneSignalSpec
                 @Override
                 public void onUserJwtInvalidated(UserJwtInvalidatedEvent event) {
                     synchronized (jwtInvalidatedLock) {
+                        unansweredJwtAsks.add(event.getExternalId());
                         if (jwtInvalidatedReceiver == null) {
-                            pendingJwtInvalidated.add(event.getExternalId());
+                            Logging.debug("Holding userJwtInvalidated until JS subscribes", null);
                             return;
                         }
                         jwtInvalidatedReceiver.sendUserJwtInvalidated(event.getExternalId());
@@ -130,17 +131,18 @@ public class RNOneSignal extends NativeOneSignalSpec
             try {
                 OneSignal.addUserJwtInvalidatedListener(listener);
             } catch (IllegalStateException e) {
-                // Native throws until init has started or after it failed; a later init or
-                // subscribe registers instead.
+                // Native throws until init has started or after it failed; the next JS subscribe
+                // retries.
+                Logging.error("Failed to add the userJwtInvalidated listener", e);
                 return;
             }
             jwtInvalidatedListener = listener;
         }
     }
 
-    private static void clearPendingJwtInvalidated(String externalId) {
+    private static void answerJwtAsk(String externalId) {
         synchronized (jwtInvalidatedLock) {
-            pendingJwtInvalidated.remove(externalId);
+            unansweredJwtAsks.remove(externalId);
         }
     }
 
@@ -284,6 +286,11 @@ public class RNOneSignal extends NativeOneSignalSpec
             currentInstance.removeObservers();
         }
         currentInstance = this;
+
+        // Holds a 401 that lands between a reload and the new bundle's subscribe.
+        if (OneSignal.isInitialized()) {
+            registerUserJwtInvalidatedListener();
+        }
     }
 
     @Override
@@ -694,7 +701,7 @@ public class RNOneSignal extends NativeOneSignalSpec
     public void login(@Nullable String externalUserId, @Nullable String jwt) {
         OneSignal.login(externalUserId, jwt);
         if (externalUserId != null && jwt != null && !jwt.isEmpty()) {
-            clearPendingJwtInvalidated(externalUserId);
+            answerJwtAsk(externalUserId);
         }
     }
 
@@ -706,20 +713,22 @@ public class RNOneSignal extends NativeOneSignalSpec
             return;
         }
         OneSignal.updateUserJwt(externalId, token);
-        clearPendingJwtInvalidated(externalId);
+        answerJwtAsk(externalId);
     }
 
     @Override
     public void addUserJwtInvalidatedListener() {
         // Covers apps that initialize natively and never call initialize() from JS.
         registerUserJwtInvalidatedListener();
-        // Flushed under the lock so a concurrent invalidation can't overtake older held ones.
+        // Replayed under the lock so a concurrent invalidation can't overtake older asks.
         synchronized (jwtInvalidatedLock) {
             jwtInvalidatedReceiver = this;
-            for (String externalId : pendingJwtInvalidated) {
+            if (!unansweredJwtAsks.isEmpty()) {
+                Logging.debug("Replaying " + unansweredJwtAsks.size() + " userJwtInvalidated ask(s)", null);
+            }
+            for (String externalId : unansweredJwtAsks) {
                 sendUserJwtInvalidated(externalId);
             }
-            pendingJwtInvalidated.clear();
         }
     }
 

@@ -2064,3 +2064,19 @@ describe('OneSignal', () => {
     });
   });
 });
+
+// Last: re-evaluating the module replaces the shared event manager.
+describe('module re-evaluation', () => {
+  test('should detach the native JWT listener when the old manager had handlers', async () => {
+    isNativeLoadedSpy.mockReturnValue(true);
+    OneSignal.User.addEventListener('userJwtInvalidated', vi.fn());
+    vi.resetModules();
+    vi.doMock('./events/EventManager', () => ({ default: EventManager }));
+
+    await import('./index');
+    const { mockRNOneSignal: reloaded } = await import('../__mocks__/react-native');
+
+    expect(reloaded.removeUserJwtInvalidatedListener).toHaveBeenCalledOnce();
+    vi.doUnmock('./events/EventManager');
+  });
+});

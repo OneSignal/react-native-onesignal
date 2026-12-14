@@ -55,6 +55,8 @@ const RNOneSignal = NativeOneSignal;
 const GLOBAL_KEY = '__oneSignalEventManager';
 const prev = (globalThis as Record<string, unknown>)[GLOBAL_KEY];
 if (prev instanceof EventManager) {
+  // Detach native so a 401 in the gap is held for the new handlers, which get it on subscribe.
+  if (prev.hasListeners(USER_JWT_INVALIDATED)) RNOneSignal?.removeUserJwtInvalidatedListener();
   prev.clearListeners();
 }
 const eventManager = new EventManager(RNOneSignal);
@@ -493,8 +495,9 @@ export namespace OneSignal {
      * Add a callback for a User event.
      * - `change`: the OneSignal user state changed. When using it to retrieve the onesignalId, check the externalId as
      *   well to confirm the values are associated with the expected user.
-     * - `userJwtInvalidated`: the JWT for `externalId` was rejected or expired. Fetch a fresh one from your backend and
-     *   pass it to `OneSignal.updateUserJwt`.
+     * - `userJwtInvalidated`: the SDK needs a JWT for `externalId`, because the current one was rejected or expired or
+     *   because a login owes one. Fetch a fresh one from your backend and pass it to `OneSignal.updateUserJwt`. The event
+     *   repeats on each new subscription until a token is supplied, and `externalId` may not be the current user.
      */
     export function addEventListener(...[event, listener]: UserListeners): void {
       if (!isNativeModuleLoaded(RNOneSignal)) return;

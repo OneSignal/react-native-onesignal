@@ -6,6 +6,7 @@
 
 @implementation RCTOneSignal {
   BOOL didInitialize;
+  NSMutableSet<NSString *> *_deliveredJwtAsks;
 }
 
 + (RCTOneSignal *)sharedInstance {
@@ -57,7 +58,28 @@
   [self sendEvent:OSEventString(UserStateChanged) withBody:result];
 }
 
+// Native replays unanswered asks asynchronously on every add, and removing the
+// listener doesn't cancel a queued replay. Rapid subscribe, unsubscribe,
+// subscribe (StrictMode) would deliver the same ask twice, so each ask goes out
+// once per subscribe until a token answers it.
+- (void)beginUserJwtInvalidatedSubscription {
+  @synchronized(self) {
+    _deliveredJwtAsks = [NSMutableSet new];
+  }
+}
+
+- (void)userJwtAnswered:(NSString *)externalId {
+  @synchronized(self) {
+    [_deliveredJwtAsks removeObject:externalId];
+  }
+}
+
 - (void)onUserJwtInvalidatedWithEvent:(OSUserJwtInvalidatedEvent *_Nonnull)event {
+  @synchronized(self) {
+    if ([_deliveredJwtAsks containsObject:event.externalId]) return;
+    if (_deliveredJwtAsks == nil) _deliveredJwtAsks = [NSMutableSet new];
+    [_deliveredJwtAsks addObject:event.externalId];
+  }
   [self sendEvent:OSEventString(UserJwtInvalidated)
          withBody:@{@"externalId" : event.externalId}];
 }

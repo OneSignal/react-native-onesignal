@@ -141,6 +141,7 @@ RCT_EXPORT_METHOD(login : (NSString *_Nullable)externalId
   }
   if (jwt.length > 0) {
     [OneSignal login:externalId withToken:jwt];
+    [[RCTOneSignal sharedInstance] userJwtAnswered:externalId];
   } else {
     [OneSignal login:externalId];
   }
@@ -156,6 +157,7 @@ RCT_EXPORT_METHOD(updateUserJwt : (NSString *_Nullable)externalId
     return;
   }
   [OneSignal updateUserJwt:externalId withToken:token];
+  [[RCTOneSignal sharedInstance] userJwtAnswered:externalId];
 }
 
 // Added on JS subscribe rather than at init: native replays pending
@@ -165,6 +167,7 @@ RCT_EXPORT_METHOD(updateUserJwt : (NSString *_Nullable)externalId
 // weakly; the shared RCTOneSignal instance lives for the process.
 RCT_EXPORT_METHOD(addUserJwtInvalidatedListener) {
   RCTOneSignal *listener = [RCTOneSignal sharedInstance];
+  [listener beginUserJwtInvalidatedSubscription];
   [OneSignal removeUserJwtInvalidatedListener:listener];
   [OneSignal addUserJwtInvalidatedListener:listener];
   _hasAddedUserJwtInvalidatedListener = true;

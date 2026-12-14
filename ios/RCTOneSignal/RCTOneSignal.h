@@ -12,5 +12,7 @@
                 OSNotificationClickListener, OSUserStateObserver,
                 OSUserJwtInvalidatedListener>
 + (RCTOneSignal *)sharedInstance;
+- (void)beginUserJwtInvalidatedSubscription;
+- (void)userJwtAnswered:(NSString *)externalId;
 
 @end
