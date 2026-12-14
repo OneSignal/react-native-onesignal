@@ -131,16 +131,16 @@ public class RNOneSignal extends NativeOneSignalSpec
             try {
                 OneSignal.addUserJwtInvalidatedListener(listener);
             } catch (IllegalStateException e) {
-                // Native throws until init has started or after it failed; the next JS subscribe
-                // retries.
-                Logging.error("Failed to add the userJwtInvalidated listener", e);
+                // Native throws until init has started or after it failed; the next initialize or
+                // JS subscribe retries.
+                Logging.debug("JWT invalidated listener deferred until OneSignal is initialized", null);
                 return;
             }
             jwtInvalidatedListener = listener;
         }
     }
 
-    // Native treats an empty value or one containing a NUL as missing and stores nothing.
+    // A value with a NUL is never valid: updateUserJwt drops it, and login stores one that will 401.
     private static boolean isUnusable(@Nullable String value) {
         return value == null || value.isEmpty() || value.indexOf('\u0000') >= 0;
     }
