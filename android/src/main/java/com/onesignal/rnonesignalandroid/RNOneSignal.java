@@ -140,6 +140,11 @@ public class RNOneSignal extends NativeOneSignalSpec
         }
     }
 
+    // Native treats an empty value or one containing a NUL as missing and stores nothing.
+    private static boolean isUnusable(@Nullable String value) {
+        return value == null || value.isEmpty() || value.indexOf('\u0000') >= 0;
+    }
+
     private static void answerJwtAsk(String externalId) {
         synchronized (jwtInvalidatedLock) {
             unansweredJwtAsks.remove(externalId);
@@ -708,16 +713,15 @@ public class RNOneSignal extends NativeOneSignalSpec
             Logging.error("login failed", e);
             return;
         }
-        if (externalUserId != null && jwt != null && !jwt.isEmpty()) {
+        if (externalUserId != null && !isUnusable(jwt)) {
             answerJwtAsk(externalUserId);
         }
     }
 
     @Override
     public void updateUserJwt(@Nullable String externalId, @Nullable String token) {
-        // Native ignores a blank token, so keep any held invalidation for this user.
-        if (externalId == null || externalId.isEmpty() || token == null || token.isEmpty()) {
-            Logging.error("updateUserJwt: externalId and token must be non-empty", null);
+        if (isUnusable(externalId) || isUnusable(token)) {
+            Logging.error("updateUserJwt: externalId and token must be non-empty without NUL", null);
             return;
         }
         try {
