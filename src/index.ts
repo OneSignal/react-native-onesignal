@@ -168,7 +168,9 @@ export namespace OneSignal {
     if (isNotStringOrNullish(externalId, 'login: externalId')) return;
     if (isNotStringOrNullish(jwt, 'login: jwt')) return;
 
-    RNOneSignal.login(externalId, jwt || null);
+    // Native Android stores a JWT containing a NUL, and every request then fails before it is
+    // sent, so native never asks for a new one.
+    RNOneSignal.login(externalId, jwt && !jwt.includes('\u0000') ? jwt : null);
   }
 
   /**

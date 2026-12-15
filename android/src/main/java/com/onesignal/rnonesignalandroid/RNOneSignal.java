@@ -140,7 +140,7 @@ public class RNOneSignal extends NativeOneSignalSpec
         }
     }
 
-    // A value with a NUL is never valid: updateUserJwt drops it, and login stores one that will 401.
+    // Native updateUserJwt drops a value containing a NUL. JS sends null in place of such a login JWT.
     private static boolean isUnusable(@Nullable String value) {
         return value == null || value.isEmpty() || value.indexOf('\u0000') >= 0;
     }
