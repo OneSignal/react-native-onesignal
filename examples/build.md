@@ -275,6 +275,7 @@ External ID is read in `useOneSignal.ts` during init (via `OneSignal.User.getExt
 
 - `OneSignalApiService` singleton in `src/services/` -- used for push sends (`sendNotification`, `sendCustomNotification`), user fetch (`fetchUser`), and Live Activity `update`/`end`. `fetchUser` takes a lookup chosen by `selectLookup` (`src/hooks/userIdentity.ts`), which `fetchUserDataFromApi` calls: with both a cached external ID and a cached JWT it is the signed `GET /users/by/external_id/{id}` with `Authorization: Bearer`; otherwise it looks up by `onesignal_id`. A failed fetch logs the lookup and status to the log view, never the bearer.
 - A same-user login and Update User JWT for the current user replace the aliases, tags, emails and SMS lists from the response. Other fetches merge into them.
+- Update User JWT skips its refetch while the user has no OneSignal ID, as after a login whose Create User was held on a 401. The user change listener fetches once native sends it.
 
 ---
 

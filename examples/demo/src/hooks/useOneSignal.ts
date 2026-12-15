@@ -481,10 +481,11 @@ function useOneSignalState(): UseOneSignalReturn {
   const updateUserJwt = async (targetExternalUserId: string, token: string) => {
     OneSignal.updateUserJwt(targetExternalUserId, token);
     log.info(`Updated JWT for: ${targetExternalUserId}`);
-    if (targetExternalUserId === (await preferences.getExternalUserId())) {
-      await preferences.setJwt(token);
-      await fetchUserDataFromApi(true);
-    }
+    if (targetExternalUserId !== (await preferences.getExternalUserId())) return;
+    await preferences.setJwt(token);
+    // A user whose Create User is still held has no OneSignal ID; the user change listener
+    // fetches once native sends it.
+    if (await OneSignal.User.getOnesignalId()) await fetchUserDataFromApi(true);
   };
 
   const setConsentRequired = async (required: boolean) => {
