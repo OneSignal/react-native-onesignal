@@ -1,12 +1,18 @@
 export type UserLookup = { onesignalId: string } | { externalId: string; jwt: string };
 
-/** Identity Verification apps reject unauthenticated lookups, so a cached JWT selects the signed one. */
+/**
+ * Signed when the cached user has a JWT, as Identity Verification apps require; otherwise native's
+ * OneSignal ID once the backend has assigned one. Null when there is nothing to fetch yet, or when
+ * native is on another user (without privacy consent native ignores login).
+ */
 export function selectLookup(
-  externalId: string | null,
+  cachedExternalId: string | null,
+  nativeExternalId: string | null,
   jwt: string | null,
   onesignalId: string | null,
 ): UserLookup | null {
-  if (externalId && jwt) return { externalId, jwt };
+  if ((nativeExternalId || null) !== cachedExternalId) return null;
+  if (cachedExternalId && jwt) return { externalId: cachedExternalId, jwt };
   return onesignalId ? { onesignalId } : null;
 }
 
