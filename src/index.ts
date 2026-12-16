@@ -45,8 +45,9 @@ import type { NotificationClickEvent, NotificationListeners } from './types/noti
 import type { PushSubscriptionChangedState, PushSubscriptionState } from './types/subscription';
 import type {
   UserChangedState,
+  UserEventName,
+  UserEventTypeMap,
   UserJwtInvalidatedEvent,
-  UserListeners,
   UserState,
 } from './types/user';
 
@@ -501,32 +502,50 @@ export namespace OneSignal {
      *   on iOS because a login gave none. Fetch a fresh one from your backend and pass it to `OneSignal.updateUserJwt`. The event
      *   repeats on each new subscription until a token is supplied, and `externalId` may not be the current user.
      */
-    export function addEventListener(...[event, listener]: UserListeners): void {
+    export function addEventListener<K extends UserEventName>(
+      event: K,
+      listener: (event: UserEventTypeMap[K]) => void,
+    ): void {
       if (!isNativeModuleLoaded(RNOneSignal)) return;
       isValidCallback(listener);
 
       /* v8 ignore else -- @preserve */
       if (event === 'change') {
         RNOneSignal.addUserStateObserver();
-        eventManager.addEventListener(USER_STATE_CHANGED, listener);
+        eventManager.addEventListener(
+          USER_STATE_CHANGED,
+          listener as (e: UserChangedState) => void,
+        );
       } else if (event === 'userJwtInvalidated') {
         const isFirst = !eventManager.hasListeners(USER_JWT_INVALIDATED);
-        eventManager.addEventListener(USER_JWT_INVALIDATED, listener);
+        eventManager.addEventListener(
+          USER_JWT_INVALIDATED,
+          listener as (e: UserJwtInvalidatedEvent) => void,
+        );
         // After the JS listener exists, since native delivers held invalidations on this call.
         if (isFirst) RNOneSignal.addUserJwtInvalidatedListener();
       }
     }
 
     /** Remove a User event listener that has been previously added. */
-    export function removeEventListener(...[event, listener]: UserListeners): void {
+    export function removeEventListener<K extends UserEventName>(
+      event: K,
+      listener: (event: UserEventTypeMap[K]) => void,
+    ): void {
       if (!isNativeModuleLoaded(RNOneSignal)) return;
 
       /* v8 ignore else -- @preserve */
       if (event === 'change') {
-        eventManager.removeEventListener(USER_STATE_CHANGED, listener);
+        eventManager.removeEventListener(
+          USER_STATE_CHANGED,
+          listener as (e: UserChangedState) => void,
+        );
       } else if (event === 'userJwtInvalidated') {
         if (!eventManager.hasListeners(USER_JWT_INVALIDATED)) return;
-        eventManager.removeEventListener(USER_JWT_INVALIDATED, listener);
+        eventManager.removeEventListener(
+          USER_JWT_INVALIDATED,
+          listener as (e: UserJwtInvalidatedEvent) => void,
+        );
         // Without a native listener, Android holds new events and iOS keeps asks pending; the next add delivers them.
         if (!eventManager.hasListeners(USER_JWT_INVALIDATED)) {
           RNOneSignal.removeUserJwtInvalidatedListener();

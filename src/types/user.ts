@@ -1,5 +1,3 @@
-import type { EventListenerMap } from '../events/EventManager';
-
 export interface UserState {
   externalId?: string;
   onesignalId?: string;
@@ -13,6 +11,9 @@ export interface UserJwtInvalidatedEvent {
   externalId: string;
 }
 
-export type UserListeners =
-  | ['change', EventListenerMap['OneSignal-userStateChanged']]
-  | ['userJwtInvalidated', EventListenerMap['OneSignal-userJwtInvalidated']];
+export interface UserEventTypeMap {
+  change: UserChangedState;
+  userJwtInvalidated: UserJwtInvalidatedEvent;
+}
+
+export type UserEventName = keyof UserEventTypeMap;

@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import { beforeEach, describe, expect, test, vi } from 'vite-plus/test';
+import { beforeEach, describe, expect, expectTypeOf, test, vi } from 'vite-plus/test';
 
 import { mockRNOneSignal } from '../__mocks__/react-native';
 import {
@@ -20,6 +20,7 @@ import EventManager, { type EventListenerMap } from './events/EventManager';
 import * as helpers from './helpers';
 import { LogLevel, OneSignal, OSNotificationPermission } from './index';
 import type { LiveActivitySetupOptions } from './types/liveActivities';
+import type { UserChangedState, UserJwtInvalidatedEvent } from './types/user';
 
 const mockPlatform = Platform;
 
@@ -837,6 +838,16 @@ describe('OneSignal', () => {
         const listener = vi.fn();
         OneSignal.User.addEventListener('change', listener);
         expect(mockRNOneSignal.addUserStateObserver).not.toHaveBeenCalled();
+      });
+
+      test('should type an inline listener from the event name', () => {
+        isNativeLoadedSpy.mockReturnValue(false);
+        OneSignal.User.addEventListener('change', (event) => {
+          expectTypeOf(event).toEqualTypeOf<UserChangedState>();
+        });
+        OneSignal.User.addEventListener('userJwtInvalidated', (event) => {
+          expectTypeOf(event).toEqualTypeOf<UserJwtInvalidatedEvent>();
+        });
       });
     });
 
