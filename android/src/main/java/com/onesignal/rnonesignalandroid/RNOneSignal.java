@@ -705,6 +705,10 @@ public class RNOneSignal extends NativeOneSignalSpec
 
     @Override
     public void login(@Nullable String externalUserId, @Nullable String jwt) {
+        if (externalUserId == null || externalUserId.isEmpty()) {
+            Logging.error("login called with a null or empty externalId", null);
+            return;
+        }
         try {
             OneSignal.login(externalUserId, jwt);
         } catch (IllegalStateException e) {
@@ -713,7 +717,7 @@ public class RNOneSignal extends NativeOneSignalSpec
             Logging.error("login failed", e);
             return;
         }
-        if (externalUserId != null && !isUnusable(jwt)) {
+        if (!isUnusable(jwt)) {
             answerJwtAsk(externalUserId);
         }
     }
