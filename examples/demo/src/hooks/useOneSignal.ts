@@ -433,6 +433,7 @@ function useOneSignalState(): UseOneSignalReturn {
       }
       // Same as updateUserJwt: no OneSignal ID means Create User is still held.
       if (await OneSignal.User.getOnesignalId()) await fetchUserDataFromApi(true);
+      else setIsLoading(false);
       return;
     }
 
