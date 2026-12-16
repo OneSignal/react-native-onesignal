@@ -160,9 +160,15 @@ function useOneSignalState(): UseOneSignalReturn {
       const userData = await apiService.fetchUser(lookup);
       if (!userData || requestSequenceRef.current !== requestId) return;
 
-      const externalId = await OneSignal.User.getExternalId();
+      const [externalId, storedExternalId] = await Promise.all([
+        OneSignal.User.getExternalId(),
+        preferences.getExternalUserId(),
+      ]);
 
       if (requestSequenceRef.current !== requestId) return;
+      // Logout or a user switch while this was in flight; AsyncStorage writes land after the
+      // sequence bump, so a fetch can start in between and read the previous user.
+      if (storedExternalId !== cachedExternalId) return;
 
       if (replace) {
         setAliasesList(Object.entries(userData.aliases));
