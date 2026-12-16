@@ -11,5 +11,7 @@
                 OSInAppMessageLifecycleListener, OSInAppMessageClickListener,
                 OSNotificationClickListener, OSUserStateObserver>
 + (RCTOneSignal *)sharedInstance;
+- (void)addUserJwtInvalidatedListener;
+- (void)removeUserJwtInvalidatedListener;
 
 @end

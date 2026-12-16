@@ -10,6 +10,7 @@ import {
   NOTIFICATION_WILL_DISPLAY,
   PERMISSION_CHANGED,
   SUBSCRIPTION_CHANGED,
+  USER_JWT_INVALIDATED,
   USER_STATE_CHANGED,
 } from '../constants/events';
 import type { Spec } from '../NativeOneSignal';
@@ -23,7 +24,7 @@ import type {
 } from '../types/inAppMessage';
 import type { NotificationClickEvent } from '../types/notificationEvents';
 import type { PushSubscriptionChangedState } from '../types/subscription';
-import type { UserChangedState } from '../types/user';
+import type { UserChangedState, UserJwtInvalidatedEvent } from '../types/user';
 import NotificationWillDisplayEvent, {
   isDefaultPrevented,
   isDisplayRequested,
@@ -33,6 +34,7 @@ export interface EventListenerMap {
   [PERMISSION_CHANGED]: (event: boolean) => void;
   [SUBSCRIPTION_CHANGED]: (event: PushSubscriptionChangedState) => void;
   [USER_STATE_CHANGED]: (event: UserChangedState) => void;
+  [USER_JWT_INVALIDATED]: (event: UserJwtInvalidatedEvent) => void;
   [NOTIFICATION_WILL_DISPLAY]: (event: NotificationWillDisplayEvent) => void;
   [NOTIFICATION_CLICKED]: (event: NotificationClickEvent) => void;
   [IN_APP_MESSAGE_CLICKED]: (event: InAppMessageClickEvent) => void;
@@ -74,6 +76,9 @@ export default class EventManager {
       this.RNOneSignal.onUserStateChanged((payload) => {
         this.dispatchHandlers(USER_STATE_CHANGED, payload);
       }),
+      this.RNOneSignal.onUserJwtInvalidated((payload) => {
+        this.dispatchHandlers(USER_JWT_INVALIDATED, payload);
+      }),
       this.RNOneSignal.onNotificationWillDisplay((payload) => {
         const event = new NotificationWillDisplayEvent(payload as OSNotification);
         try {
@@ -112,6 +117,10 @@ export default class EventManager {
     } else {
       this.eventListenerArrayMap.set(eventName, [handler as (event: unknown) => void]);
     }
+  }
+
+  hasListeners(eventName: keyof EventListenerMap): boolean {
+    return this.eventListenerArrayMap.has(eventName);
   }
 
   removeEventListener<K extends keyof EventListenerMap>(

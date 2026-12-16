@@ -11,6 +11,7 @@ import {
   NOTIFICATION_WILL_DISPLAY,
   PERMISSION_CHANGED,
   SUBSCRIPTION_CHANGED,
+  USER_JWT_INVALIDATED,
   USER_STATE_CHANGED,
 } from '../constants/events';
 import OSNotification from '../OSNotification';
@@ -33,6 +34,7 @@ function createMockNativeModule() {
     onPermissionChanged: makeEmitter('onPermissionChanged'),
     onSubscriptionChanged: makeEmitter('onSubscriptionChanged'),
     onUserStateChanged: makeEmitter('onUserStateChanged'),
+    onUserJwtInvalidated: makeEmitter('onUserJwtInvalidated'),
     onNotificationWillDisplay: makeEmitter('onNotificationWillDisplay'),
     onNotificationClicked: makeEmitter('onNotificationClicked'),
     onInAppMessageClicked: makeEmitter('onInAppMessageClicked'),
@@ -67,10 +69,11 @@ describe('EventManager', () => {
   });
 
   describe('setupListeners', () => {
-    test('should subscribe to all 10 event emitters', () => {
+    test('should subscribe to all 11 event emitters', () => {
       expect(mockModule.onPermissionChanged).toHaveBeenCalledOnce();
       expect(mockModule.onSubscriptionChanged).toHaveBeenCalledOnce();
       expect(mockModule.onUserStateChanged).toHaveBeenCalledOnce();
+      expect(mockModule.onUserJwtInvalidated).toHaveBeenCalledOnce();
       expect(mockModule.onNotificationWillDisplay).toHaveBeenCalledOnce();
       expect(mockModule.onNotificationClicked).toHaveBeenCalledOnce();
       expect(mockModule.onInAppMessageClicked).toHaveBeenCalledOnce();
@@ -79,12 +82,12 @@ describe('EventManager', () => {
       expect(mockModule.onInAppMessageWillDismiss).toHaveBeenCalledOnce();
       expect(mockModule.onInAppMessageDidDismiss).toHaveBeenCalledOnce();
 
-      expect(callbacks.size).toBe(10);
+      expect(callbacks.size).toBe(11);
     });
 
     test('should store native subscriptions', () => {
       const subscriptions = eventManager['nativeSubscriptions'];
-      expect(subscriptions.length).toBe(10);
+      expect(subscriptions.length).toBe(11);
       subscriptions.forEach((sub) => {
         expect(sub).toHaveProperty('remove');
       });
@@ -101,7 +104,7 @@ describe('EventManager', () => {
 
       expect(mockModule.onPermissionChanged).toHaveBeenCalledOnce();
       expect(mockModule.onNotificationWillDisplay).toHaveBeenCalledOnce();
-      expect(eventManager['nativeSubscriptions'].length).toBe(10);
+      expect(eventManager['nativeSubscriptions'].length).toBe(11);
     });
   });
 
@@ -154,6 +157,19 @@ describe('EventManager', () => {
 
       expect(handlerArray1).toContain(handler1);
       expect(handlerArray2).toContain(handler2);
+    });
+  });
+
+  describe('hasListeners', () => {
+    test('should report whether an event has handlers', () => {
+      const handler = vi.fn();
+      expect(eventManager.hasListeners(USER_JWT_INVALIDATED)).toBe(false);
+
+      eventManager.addEventListener(USER_JWT_INVALIDATED, handler);
+      expect(eventManager.hasListeners(USER_JWT_INVALIDATED)).toBe(true);
+
+      eventManager.removeEventListener(USER_JWT_INVALIDATED, handler);
+      expect(eventManager.hasListeners(USER_JWT_INVALIDATED)).toBe(false);
     });
   });
 
@@ -349,6 +365,15 @@ describe('EventManager', () => {
       expect(handler1).toHaveBeenCalledWith(payload);
       expect(handler2).toHaveBeenCalledWith(payload);
       expect(handler3).toHaveBeenCalledWith(payload);
+    });
+
+    test('should dispatch userJwtInvalidated events', () => {
+      const handler = vi.fn();
+      eventManager.addEventListener(USER_JWT_INVALIDATED, handler);
+
+      callbacks.get('onUserJwtInvalidated')!({ externalId: 'user-1' });
+
+      expect(handler).toHaveBeenCalledWith({ externalId: 'user-1' });
     });
 
     test('should do nothing if no handlers are registered', () => {

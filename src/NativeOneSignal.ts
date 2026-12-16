@@ -6,7 +6,8 @@ import type { EventEmitter } from 'react-native/Libraries/Types/CodegenTypes';
 export interface Spec extends TurboModule {
   // OneSignal root
   initialize(appId: string | null): void;
-  login(externalId: string | null): void;
+  login(externalId: string | null, jwt: string | null): void;
+  updateUserJwt(externalId: string | null, token: string | null): void;
   logout(): void;
   setPrivacyConsentRequired(required: boolean): void;
   setPrivacyConsentGiven(granted: boolean): void;
@@ -35,6 +36,8 @@ export interface Spec extends TurboModule {
 
   // User
   addUserStateObserver(): void;
+  addUserJwtInvalidatedListener(): void;
+  removeUserJwtInvalidatedListener(): void;
   getOnesignalId(): Promise<string | null>;
   getExternalId(): Promise<string | null>;
   setLanguage(language: string): void;
@@ -93,6 +96,7 @@ export interface Spec extends TurboModule {
   readonly onPermissionChanged: EventEmitter<Object>;
   readonly onSubscriptionChanged: EventEmitter<Object>;
   readonly onUserStateChanged: EventEmitter<Object>;
+  readonly onUserJwtInvalidated: EventEmitter<Object>;
   readonly onNotificationWillDisplay: EventEmitter<Object>;
   readonly onNotificationClicked: EventEmitter<Object>;
   readonly onInAppMessageClicked: EventEmitter<Object>;

@@ -17,6 +17,7 @@ typedef NS_ENUM(NSInteger, OSNotificationEventTypes) {
   InAppMessageDidDisplay,
   InAppMessageWillDismiss,
   InAppMessageDidDismiss,
+  UserJwtInvalidated,
 };
 
 #define OSNotificationEventTypesArray                                          \
@@ -26,7 +27,8 @@ typedef NS_ENUM(NSInteger, OSNotificationEventTypes) {
     @"OneSignal-notificationWillDisplayInForeground",                          \
     @"OneSignal-notificationClicked", @"OneSignal-inAppMessageClicked",        \
     @"OneSignal-inAppMessageWillDisplay", @"OneSignal-inAppMessageDidDisplay", \
-    @"OneSignal-inAppMessageWillDismiss", @"OneSignal-inAppMessageDidDismiss"  \
+    @"OneSignal-inAppMessageWillDismiss", @"OneSignal-inAppMessageDidDismiss", \
+    @"OneSignal-userJwtInvalidated"                                            \
   ]
 
 #define OSEventString(enum) [OSNotificationEventTypesArray objectAtIndex:enum]
