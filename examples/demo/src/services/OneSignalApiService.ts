@@ -1,7 +1,9 @@
 import { ONESIGNAL_API_KEY, ONESIGNAL_ANDROID_CHANNEL_ID } from '@env';
 
+import { describeLookup, type UserLookup } from '../hooks/userIdentity';
 import { NotificationType } from '../models/NotificationType';
 import { UserData, userDataFromJson } from '../models/UserData';
+import { log } from './LogService';
 
 const DEFAULT_ANDROID_CHANNEL_ID = 'b3b015d9-c050-4042-8548-dcc34aa44aa4';
 
@@ -187,18 +189,31 @@ class OneSignalApiService {
     }
   }
 
-  async fetchUser(onesignalId: string): Promise<UserData | null> {
+  /** A JWT selects the signed external_id lookup that Identity Verification apps require. */
+  async fetchUser(lookup: UserLookup): Promise<UserData | null> {
     try {
-      const url = `https://api.onesignal.com/apps/${this._appId}/users/by/onesignal_id/${onesignalId}`;
-      const response = await fetch(url);
+      const base = `https://api.onesignal.com/apps/${this._appId}/users/by`;
+      const { url, headers } =
+        'jwt' in lookup
+          ? {
+              url: `${base}/external_id/${encodeURIComponent(lookup.externalId)}`,
+              headers: { Authorization: `Bearer ${lookup.jwt}` },
+            }
+          : { url: `${base}/onesignal_id/${lookup.onesignalId}`, headers: {} };
+      const response = await fetch(url, { headers });
+      if (response.status === 404 && 'jwt' in lookup) {
+        // Create User is still held; the user change listener fetches once it lands.
+        log.info(`Fetch user by ${describeLookup(lookup)}: not created yet`);
+        return null;
+      }
       if (!response.ok) {
-        console.warn(`fetchUser failed: ${response.status}`);
+        log.error(`Fetch user by ${describeLookup(lookup)} failed: ${response.status}`);
         return null;
       }
       const json = (await response.json()) as Record<string, unknown>;
       return userDataFromJson(json);
     } catch (err) {
-      console.error(`fetchUser error: ${String(err)}`);
+      log.error(`Fetch user by ${describeLookup(lookup)} error: ${String(err)}`);
       return null;
     }
   }

@@ -3,6 +3,8 @@ import path from 'node:path';
 import { defineConfig } from 'vite-plus';
 
 export default defineConfig({
+  // The demo's tsconfig extends a preset that only the demo's install provides.
+  tsconfig: './tsconfig.json',
   staged: {
     '*': 'vp check --fix',
   },
@@ -32,7 +34,8 @@ export default defineConfig({
   },
   test: {
     clearMocks: true,
-    exclude: ['examples/**', 'node_modules/**'],
+    // Only the demo's pure helpers have tests here; the rest of the demo needs a device.
+    include: ['__tests__/**/*.test.ts', 'src/**/*.test.ts', 'examples/demo/src/**/*.test.ts'],
     coverage: {
       exclude: ['__mocks__/**'],
       enabled: true,

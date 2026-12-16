@@ -73,6 +73,7 @@ export default function HomeScreen({ onNextScreen }: Props) {
           language={os.language}
           onLogin={os.loginUser}
           onLogout={os.logoutUser}
+          onUpdateUserJwt={os.updateUserJwt}
           onSetLanguage={os.setLanguage}
         />
 
