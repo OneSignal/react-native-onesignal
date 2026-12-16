@@ -422,11 +422,17 @@ function useOneSignalState(): UseOneSignalReturn {
     const jwtToCache = jwtToCacheOnLogin(nextExternalUserId, cachedExternalId, jwt);
     if (nextExternalUserId === cachedExternalId) {
       // Same user: native emits no user change and keeps its token when none is passed.
-      if (jwtToCache !== undefined) await preferences.setJwt(jwtToCache);
-      OneSignal.login(nextExternalUserId, jwt);
-      await resetLanguagePicker();
-      log.info(`Logged in as: ${nextExternalUserId}`);
-      await fetchUserDataFromApi(true);
+      try {
+        if (jwtToCache !== undefined) await preferences.setJwt(jwtToCache);
+        OneSignal.login(nextExternalUserId, jwt);
+        await resetLanguagePicker();
+        log.info(`Logged in as: ${nextExternalUserId}`);
+      } catch (err) {
+        log.error(`Login error: ${String(err)}`);
+        return;
+      }
+      // Same as updateUserJwt: no OneSignal ID means Create User is still held.
+      if (await OneSignal.User.getOnesignalId()) await fetchUserDataFromApi(true);
       return;
     }
 
@@ -466,8 +472,6 @@ function useOneSignalState(): UseOneSignalReturn {
     requestSequenceRef.current++;
     setIsLoading(false);
     OneSignal.logout();
-    await preferences.setExternalUserId(null);
-    await preferences.setJwt(null);
     setExternalUserId(undefined);
     setAliasesList([]);
     setEmailsList([]);
@@ -475,7 +479,13 @@ function useOneSignalState(): UseOneSignalReturn {
     setTagsList([]);
     setTriggersList([]);
     log.info('Logged out');
-    await resetLanguagePicker();
+    try {
+      await preferences.setExternalUserId(null);
+      await preferences.setJwt(null);
+      await resetLanguagePicker();
+    } catch (err) {
+      log.error(`Logout error: ${String(err)}`);
+    }
   };
 
   const updateUserJwt = async (targetExternalUserId: string, token: string) => {
@@ -484,8 +494,10 @@ function useOneSignalState(): UseOneSignalReturn {
     if (targetExternalUserId !== (await preferences.getExternalUserId())) return;
     await preferences.setJwt(token);
     // A user whose Create User is still held has no OneSignal ID; the user change listener
-    // fetches once native sends it.
+    // fetches once native sends it. Until then, stop the login spinner so a rejected token
+    // doesn't leave it up.
     if (await OneSignal.User.getOnesignalId()) await fetchUserDataFromApi(true);
+    else setIsLoading(false);
   };
 
   const setConsentRequired = async (required: boolean) => {
