@@ -21,6 +21,7 @@ import {
   type NotificationWillDisplayEvent,
   type PushSubscriptionChangedState,
   type UserChangedState,
+  type UserJwtInvalidatedEvent,
 } from 'react-native-onesignal';
 
 import { DEFAULT_APP_ID } from '../config';
@@ -28,6 +29,7 @@ import { NotificationType } from '../models/NotificationType';
 import { log } from '../services/LogService';
 import OneSignalApiService from '../services/OneSignalApiService';
 import PreferencesService from '../services/PreferencesService';
+import { jwtToCacheOnLogin, selectLookup } from './userIdentity';
 
 function resolveAppId(): string {
   return ONESIGNAL_APP_ID?.trim() || DEFAULT_APP_ID;
@@ -78,8 +80,9 @@ export type UseOneSignalReturn = {
   triggersList: [string, string][];
   isLoading: boolean;
   isReady: boolean;
-  loginUser: (externalUserId: string) => Promise<void>;
+  loginUser: (externalUserId: string, jwt?: string) => Promise<void>;
   logoutUser: () => Promise<void>;
+  updateUserJwt: (externalUserId: string, token: string) => Promise<void>;
   setLanguage: (language: string) => Promise<void>;
   setConsentRequired: (required: boolean) => Promise<void>;
   setConsentGiven: (granted: boolean) => Promise<void>;
@@ -138,27 +141,43 @@ function useOneSignalState(): UseOneSignalReturn {
 
   const requestSequenceRef = useRef(0);
 
+  // Every caller ends here, so this alone sets and clears isLoading.
   const fetchUserDataFromApi = useCallback(async () => {
-    const requestId = requestSequenceRef.current + 1;
-    requestSequenceRef.current = requestId;
+    const requestId = ++requestSequenceRef.current;
     setIsLoading(true);
 
     try {
-      const onesignalId = await OneSignal.User.getOnesignalId();
-      if (!onesignalId || requestSequenceRef.current !== requestId) return;
+      const [cachedExternalId, nativeExternalId, cachedJwt, onesignalId] = await Promise.all([
+        preferences.getExternalUserId(),
+        OneSignal.User.getExternalId(),
+        preferences.getJwt(),
+        OneSignal.User.getOnesignalId(),
+      ]);
+      const lookup = selectLookup(cachedExternalId, nativeExternalId, cachedJwt, onesignalId);
+      if (requestSequenceRef.current !== requestId) return;
+      if (!lookup) {
+        if ((nativeExternalId || null) !== cachedExternalId) {
+          log.info(`Fetch user skipped: SDK user is ${nativeExternalId || 'anonymous'}`);
+        }
+        // Otherwise the user change calls this again once native has the user.
+        return;
+      }
 
-      const userData = await apiService.fetchUser(onesignalId);
+      const userData = await apiService.fetchUser(lookup);
       if (!userData || requestSequenceRef.current !== requestId) return;
 
-      const externalId = await OneSignal.User.getExternalId();
-
+      const storedExternalId = await preferences.getExternalUserId();
       if (requestSequenceRef.current !== requestId) return;
+      // Logout or a user switch while this was in flight; AsyncStorage writes land after the
+      // sequence bump, so a fetch can start in between and read the previous user.
+      if (storedExternalId !== cachedExternalId) return;
 
+      // Merge, not replace: writes held while the JWT was invalid can still be queued when this
+      // GET returns, and replacing would drop them from the lists until the next login.
       setAliasesList((prev) => mergePairs(prev, userData.aliases));
       setTagsList((prev) => mergePairs(prev, userData.tags));
       setEmailsList((prev) => mergeUnique(prev, userData.emails));
       setSmsNumbersList((prev) => mergeUnique(prev, userData.smsNumbers));
-      setExternalUserId(externalId ?? userData.externalId);
     } catch (err) {
       console.error(`Fetch user error: ${String(err)}`);
     } finally {
@@ -248,7 +267,6 @@ function useOneSignalState(): UseOneSignalReturn {
 
     const userChangeHandler = (event: UserChangedState) => {
       userChanged = true;
-      requestSequenceRef.current++;
       const nextOnesignalId = event.current.onesignalId ?? null;
       log.show(
         `User changed: onesignalId=${nextOnesignalId ?? 'null'}, externalId=${event.current.externalId ?? 'null'}`,
@@ -256,13 +274,20 @@ function useOneSignalState(): UseOneSignalReturn {
 
       setOneSignalId(nextOnesignalId ?? undefined);
       setExternalUserId(event.current.externalId ?? undefined);
-
-      if (nextOnesignalId === null) {
-        setIsLoading(false);
-        return;
-      }
-
       fetchUserDataFromApi();
+    };
+
+    // The tester recovers with Update User JWT. Native has already dropped the token, so drop the
+    // cached copy too; otherwise the signed fetch keeps sending a rejected bearer.
+    const jwtInvalidatedHandler = async (event: UserJwtInvalidatedEvent) => {
+      log.show(`JWT invalidated: ${event.externalId}`);
+      try {
+        if (event.externalId === (await preferences.getExternalUserId())) {
+          await preferences.setJwt(null);
+        }
+      } catch (err) {
+        log.error(`Failed to clear cached JWT: ${String(err)}`);
+      }
     };
 
     const load = async () => {
@@ -298,6 +323,8 @@ function useOneSignalState(): UseOneSignalReturn {
       OneSignal.InAppMessages.setPaused(nextIamPaused);
       OneSignal.Location.setShared(nextLocationShared);
 
+      // Native persists its own token. Passing the cached copy would put back a token that was
+      // just invalidated and clear the invalidation held for the listener below.
       if (storedExternalUserId) {
         OneSignal.login(storedExternalUserId);
       }
@@ -316,6 +343,7 @@ function useOneSignalState(): UseOneSignalReturn {
 
       OneSignal.User.pushSubscription.addEventListener('change', pushSubHandler);
       OneSignal.User.addEventListener('change', userChangeHandler);
+      OneSignal.User.addEventListener('userJwtInvalidated', jwtInvalidatedHandler);
 
       log.info(`Initialized with app ID: ${nextAppId}`);
 
@@ -347,7 +375,7 @@ function useOneSignalState(): UseOneSignalReturn {
       if (!userChanged) {
         setExternalUserId(externalId ?? storedExternalUserId);
         setOneSignalId(initialOnesignalId ?? undefined);
-        if (initialOnesignalId) await fetchUserDataFromApi();
+        await fetchUserDataFromApi();
       }
     };
 
@@ -373,6 +401,7 @@ function useOneSignalState(): UseOneSignalReturn {
       );
       OneSignal.User.pushSubscription.removeEventListener('change', pushSubHandler);
       OneSignal.User.removeEventListener('change', userChangeHandler);
+      OneSignal.User.removeEventListener('userJwtInvalidated', jwtInvalidatedHandler);
     };
   }, [fetchUserDataFromApi]);
 
@@ -383,27 +412,33 @@ function useOneSignalState(): UseOneSignalReturn {
     await preferences.setLanguage('');
   };
 
-  const loginUser = async (nextExternalUserId: string) => {
-    requestSequenceRef.current++;
-    setAliasesList([]);
-    setEmailsList([]);
-    setSmsNumbersList([]);
-    setTagsList([]);
-    setTriggersList([]);
-    setIsLoading(true);
-
+  const loginUser = async (nextExternalUserId: string, jwt?: string) => {
     try {
-      OneSignal.login(nextExternalUserId);
-      await preferences.setExternalUserId(nextExternalUserId);
-      setExternalUserId(nextExternalUserId);
+      const cachedExternalId = await preferences.getExternalUserId();
+      const switching = nextExternalUserId !== cachedExternalId;
+      if (switching) {
+        requestSequenceRef.current++;
+        setAliasesList([]);
+        setEmailsList([]);
+        setSmsNumbersList([]);
+        setTagsList([]);
+        setTriggersList([]);
+        await preferences.setExternalUserId(nextExternalUserId);
+        setExternalUserId(nextExternalUserId);
+      }
+      const jwtToCache = jwtToCacheOnLogin(nextExternalUserId, cachedExternalId, jwt);
+      if (jwtToCache !== undefined) await preferences.setJwt(jwtToCache);
+      // Native runs module calls in order, so the fetch below reads the user this login switched to.
+      OneSignal.login(nextExternalUserId, jwt);
       await resetLanguagePicker();
       log.info(`Logged in as: ${nextExternalUserId}`);
-      // The user 'change' listener runs fetchUserDataFromApi once the new
-      // onesignalId is assigned; that call clears isLoading in its finally.
     } catch (err) {
       log.error(`Login error: ${String(err)}`);
-      setIsLoading(false);
+      return;
     }
+    // The signed lookup needs no OneSignal ID, and iOS sends no user change when switching back to
+    // the last user it reported. Without a lookup yet, the user change fetches.
+    await fetchUserDataFromApi();
   };
 
   // An empty code tells the native SDK to fall back to the device language.
@@ -418,7 +453,6 @@ function useOneSignalState(): UseOneSignalReturn {
     requestSequenceRef.current++;
     setIsLoading(false);
     OneSignal.logout();
-    await preferences.setExternalUserId(null);
     setExternalUserId(undefined);
     setAliasesList([]);
     setEmailsList([]);
@@ -426,7 +460,21 @@ function useOneSignalState(): UseOneSignalReturn {
     setTagsList([]);
     setTriggersList([]);
     log.info('Logged out');
-    await resetLanguagePicker();
+    try {
+      await preferences.setExternalUserId(null);
+      await preferences.setJwt(null);
+      await resetLanguagePicker();
+    } catch (err) {
+      log.error(`Logout error: ${String(err)}`);
+    }
+  };
+
+  const updateUserJwt = async (targetExternalUserId: string, token: string) => {
+    OneSignal.updateUserJwt(targetExternalUserId, token);
+    log.info(`Updated JWT for: ${targetExternalUserId}`);
+    if (targetExternalUserId !== (await preferences.getExternalUserId())) return;
+    await preferences.setJwt(token);
+    await fetchUserDataFromApi();
   };
 
   const setConsentRequired = async (required: boolean) => {
@@ -639,6 +687,7 @@ function useOneSignalState(): UseOneSignalReturn {
     isReady,
     loginUser,
     logoutUser,
+    updateUserJwt,
     setLanguage,
     setConsentRequired,
     setConsentGiven,
