@@ -1,12 +1,33 @@
 #import "RCTOneSignal.h"
 #import "RCTOneSignalEventEmitter.h"
 
+// Native replays unanswered asks asynchronously on every add, and removing a
+// listener doesn't cancel a replay already queued for it. A new listener per
+// subscribe lets a replay meant for an earlier subscribe be dropped, so rapid
+// subscribe, unsubscribe, subscribe (StrictMode) delivers each ask once.
+@interface RCTOneSignalJwtListener : NSObject <OSUserJwtInvalidatedListener>
+@end
+
 @interface RCTOneSignal ()
+- (void)sendEvent:(NSString *)eventName withBody:(NSDictionary *)body;
+- (BOOL)isCurrentJwtListener:(RCTOneSignalJwtListener *)listener;
+@end
+
+@implementation RCTOneSignalJwtListener
+
+- (void)onUserJwtInvalidatedWithEvent:(OSUserJwtInvalidatedEvent *_Nonnull)event {
+  RCTOneSignal *owner = [RCTOneSignal sharedInstance];
+  if (![owner isCurrentJwtListener:self]) return;
+  [owner sendEvent:OSEventString(UserJwtInvalidated)
+          withBody:@{@"externalId" : event.externalId}];
+}
+
 @end
 
 @implementation RCTOneSignal {
   BOOL didInitialize;
-  NSMutableSet<NSString *> *_deliveredJwtAsks;
+  // Native holds listeners weakly, so this keeps the current one alive.
+  RCTOneSignalJwtListener *_jwtListener;
 }
 
 + (RCTOneSignal *)sharedInstance {
@@ -58,30 +79,30 @@
   [self sendEvent:OSEventString(UserStateChanged) withBody:result];
 }
 
-// Native replays unanswered asks asynchronously on every add, and removing the
-// listener doesn't cancel a queued replay. Rapid subscribe, unsubscribe,
-// subscribe (StrictMode) would deliver the same ask twice, so each ask goes out
-// once per subscribe until a token or a login for that user resets it.
-- (void)beginUserJwtInvalidatedSubscription {
+- (void)addUserJwtInvalidatedListener {
+  RCTOneSignalJwtListener *listener = [RCTOneSignalJwtListener new];
+  RCTOneSignalJwtListener *previous;
   @synchronized(self) {
-    _deliveredJwtAsks = [NSMutableSet new];
+    previous = _jwtListener;
+    _jwtListener = listener;
   }
+  if (previous) [OneSignal removeUserJwtInvalidatedListener:previous];
+  [OneSignal addUserJwtInvalidatedListener:listener];
 }
 
-- (void)userJwtAnswered:(NSString *)externalId {
+- (void)removeUserJwtInvalidatedListener {
+  RCTOneSignalJwtListener *previous;
   @synchronized(self) {
-    [_deliveredJwtAsks removeObject:externalId];
+    previous = _jwtListener;
+    _jwtListener = nil;
   }
+  if (previous) [OneSignal removeUserJwtInvalidatedListener:previous];
 }
 
-- (void)onUserJwtInvalidatedWithEvent:(OSUserJwtInvalidatedEvent *_Nonnull)event {
+- (BOOL)isCurrentJwtListener:(RCTOneSignalJwtListener *)listener {
   @synchronized(self) {
-    if ([_deliveredJwtAsks containsObject:event.externalId]) return;
-    if (_deliveredJwtAsks == nil) _deliveredJwtAsks = [NSMutableSet new];
-    [_deliveredJwtAsks addObject:event.externalId];
+    return listener == _jwtListener;
   }
-  [self sendEvent:OSEventString(UserJwtInvalidated)
-         withBody:@{@"externalId" : event.externalId}];
 }
 
 - (void)onPushSubscriptionDidChangeWithState:
