@@ -3,6 +3,8 @@ import path from 'node:path';
 import { defineConfig } from 'vite-plus';
 
 export default defineConfig({
+  // The demo's tsconfig extends a preset that only the demo's install provides.
+  tsconfig: './tsconfig.json',
   staged: {
     '*': 'vp check --fix',
   },
