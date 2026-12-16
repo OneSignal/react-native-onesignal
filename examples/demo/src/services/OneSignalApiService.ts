@@ -201,6 +201,11 @@ class OneSignalApiService {
             }
           : { url: `${base}/onesignal_id/${lookup.onesignalId}`, headers: {} };
       const response = await fetch(url, { headers });
+      if (response.status === 404 && 'jwt' in lookup) {
+        // Create User is still held; the user change listener fetches once it lands.
+        log.info(`Fetch user by ${describeLookup(lookup)}: not created yet`);
+        return null;
+      }
       if (!response.ok) {
         log.error(`Fetch user by ${describeLookup(lookup)} failed: ${response.status}`);
         return null;

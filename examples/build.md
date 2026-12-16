@@ -274,8 +274,8 @@ External ID is read in `useOneSignal.ts` during init (via `OneSignal.User.getExt
 ### REST API service
 
 - `OneSignalApiService` singleton in `src/services/` -- used for push sends (`sendNotification`, `sendCustomNotification`), user fetch (`fetchUser`), and Live Activity `update`/`end`. `fetchUser` takes a lookup chosen by `selectLookup` (`src/hooks/userIdentity.ts`), which `fetchUserDataFromApi` calls: with both a cached external ID and a cached JWT it is the signed `GET /users/by/external_id/{id}` with `Authorization: Bearer`; otherwise it looks up by `onesignal_id`. A failed fetch logs the lookup and status to the log view, never the bearer.
-- A same-user login and Update User JWT for the current user replace the aliases, tags, emails and SMS lists from the response. Other fetches merge into them.
-- A same-user login and Update User JWT skip their refetch while the user has no OneSignal ID, as after a login whose Create User was held on a 401. The user change listener fetches once native sends it. Both clear the loading state when they skip.
+- Fetches merge into the aliases, tags, emails and SMS lists. Writes held while the JWT was invalid can still be queued when a refetch returns, and replacing would drop them until the next login.
+- A login with a JWT, a same-user login and Update User JWT for the current user fetch right away. The signed `external_id` lookup needs no OneSignal ID, so a returning user loads even when iOS sends no user change. A 404 from it (Create User still held) is logged as info, and the user change listener fetches once native sends it. `userJwtInvalidated` for the current user clears the loading state.
 
 ---
 
