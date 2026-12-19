@@ -158,18 +158,16 @@ RCT_EXPORT_METHOD(updateUserJwt : (NSString *_Nullable)externalId
   [OneSignal updateUserJwt:externalId withToken:token];
 }
 
-// Added on JS subscribe rather than at init: native replays pending
-// invalidations to a newly added listener, so the bridge holds no events of its
-// own. Re-added on every subscribe so a JS reload, which drops JS listeners
-// while native keeps this one, still gets the replay.
+// Re-added on every JS subscribe: native keeps one registration and replays
+// unanswered asks, so a JS reload still hears them.
 RCT_EXPORT_METHOD(addUserJwtInvalidatedListener) {
-  [[RCTOneSignal sharedInstance] addUserJwtInvalidatedListener];
+  [OneSignal addUserJwtInvalidatedListener:[RCTOneSignal sharedInstance]];
   _hasAddedUserJwtInvalidatedListener = true;
 }
 
 RCT_EXPORT_METHOD(removeUserJwtInvalidatedListener) {
   if (_hasAddedUserJwtInvalidatedListener) {
-    [[RCTOneSignal sharedInstance] removeUserJwtInvalidatedListener];
+    [OneSignal removeUserJwtInvalidatedListener:[RCTOneSignal sharedInstance]];
     _hasAddedUserJwtInvalidatedListener = false;
   }
 }
