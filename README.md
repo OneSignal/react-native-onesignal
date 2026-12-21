@@ -6,7 +6,7 @@
 
 <p align="center">OneSignal is a customer engagement platform for email, push, SMS, and in-app messages.</p>
 
-<p align="center">Push notifications, in-app messages, and Live Activities for React Native apps.</p>
+<p align="center">This package adds the OneSignal SDK to your React Native app, including support for Live Activities.</p>
 
 ## Install
 
