@@ -56,7 +56,7 @@ const RNOneSignal = NativeOneSignal;
 const GLOBAL_KEY = '__oneSignalEventManager';
 const prev = (globalThis as Record<string, unknown>)[GLOBAL_KEY];
 if (prev instanceof EventManager) {
-  // Detach native so a 401 in the gap is held for the new handlers, which get it on subscribe.
+  // Native replays unanswered asks when the new bundle subscribes.
   if (prev.hasListeners(USER_JWT_INVALIDATED)) RNOneSignal?.removeUserJwtInvalidatedListener();
   prev.clearListeners();
 }
@@ -169,9 +169,7 @@ export namespace OneSignal {
     if (isNotStringOrNullish(externalId, 'login: externalId')) return;
     if (isNotStringOrNullish(jwt, 'login: jwt')) return;
 
-    // Native Android stores a JWT containing a NUL, and every request then fails before it is
-    // sent, so native never asks for a new one.
-    RNOneSignal.login(externalId, jwt && !jwt.includes('\u0000') ? jwt : null);
+    RNOneSignal.login(externalId, jwt ?? null);
   }
 
   /**
@@ -499,7 +497,7 @@ export namespace OneSignal {
      * - `change`: the OneSignal user state changed. When using it to retrieve the onesignalId, check the externalId as
      *   well to confirm the values are associated with the expected user.
      * - `userJwtInvalidated`: the SDK needs a JWT for `externalId`, because the current one was rejected or expired, or
-     *   on iOS because a login gave none. Fetch a fresh one from your backend and pass it to `OneSignal.updateUserJwt`. The event
+     *   because a login gave none. Fetch a fresh one from your backend and pass it to `OneSignal.updateUserJwt`. The event
      *   repeats on each new subscription until a token is supplied, and `externalId` may not be the current user.
      */
     export function addEventListener<K extends UserEventName>(
@@ -522,7 +520,7 @@ export namespace OneSignal {
           USER_JWT_INVALIDATED,
           listener as (e: UserJwtInvalidatedEvent) => void,
         );
-        // After the JS listener exists, since native delivers held invalidations on this call.
+        // After the JS listener exists, since native replays unanswered asks on this call.
         if (isFirst) RNOneSignal.addUserJwtInvalidatedListener();
       }
     }
@@ -546,7 +544,7 @@ export namespace OneSignal {
           USER_JWT_INVALIDATED,
           listener as (e: UserJwtInvalidatedEvent) => void,
         );
-        // Without a native listener, Android holds new events and iOS keeps asks pending; the next add delivers them.
+        // Native keeps unanswered asks and replays them on the next add.
         if (!eventManager.hasListeners(USER_JWT_INVALIDATED)) {
           RNOneSignal.removeUserJwtInvalidatedListener();
         }

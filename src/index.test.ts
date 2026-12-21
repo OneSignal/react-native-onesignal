@@ -221,14 +221,9 @@ describe('OneSignal', () => {
       expect(mockRNOneSignal.login).toHaveBeenCalledWith('external-123', 'test-jwt');
     });
 
-    test('should send an empty JWT as null', () => {
+    test('should forward an empty JWT to native', () => {
       OneSignal.login('external-123', '');
-      expect(mockRNOneSignal.login).toHaveBeenCalledWith('external-123', null);
-    });
-
-    test('should send null for a JWT containing a NUL', () => {
-      OneSignal.login('external-123', 'a\u0000b');
-      expect(mockRNOneSignal.login).toHaveBeenCalledWith('external-123', null);
+      expect(mockRNOneSignal.login).toHaveBeenCalledWith('external-123', '');
     });
 
     test('should not forward a non-string JWT to native', () => {

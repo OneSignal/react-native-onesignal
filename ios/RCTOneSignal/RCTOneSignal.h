@@ -9,9 +9,8 @@
 @interface RCTOneSignal
     : NSObject <OSPushSubscriptionObserver, OSNotificationPermissionObserver,
                 OSInAppMessageLifecycleListener, OSInAppMessageClickListener,
-                OSNotificationClickListener, OSUserStateObserver>
+                OSNotificationClickListener, OSUserStateObserver,
+                OSUserJwtInvalidatedListener>
 + (RCTOneSignal *)sharedInstance;
-- (void)addUserJwtInvalidatedListener;
-- (void)removeUserJwtInvalidatedListener;
 
 @end
