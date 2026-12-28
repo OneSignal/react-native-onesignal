@@ -26,7 +26,7 @@ mv demo examples/demo
 - iOS bundle id and team come from `ios/demo.xcconfig` (`DEMO_BUNDLE_ID` = `com.onesignal.example`, `DEMO_TEAM_ID` = `99SW8E36CT`), with an optional gitignored `ios/local.xcconfig` override. E2E passes `DEMO_BUNDLE_ID=com.onesignal.sdkdemo DEMO_TEAM_ID=DL8TF3X4K3` to xcodebuild.
 - Android applies the Google Services plugin only when `android/app/google-services.json` exists (gitignored), and depends on `firebase-messaging` 25.1.2+ for Firebase Installation ID registration. The `firebase_messaging_installation_id_enabled` manifest flag is off unless Gradle gets `-PFIREBASE_INSTALLATION_ID_ENABLED=true`, which also requires `google-services.json`.
 
-App bar title: the OneSignal icon and the text "OneSignal React-Native". This overrides the shared guide's logo SVG. `src/components/OneSignalIcon.tsx` draws the icon with `react-native-svg`, from `assets/onesignal_logo_icon_white.svg` in `sdk-shared`:
+App bar title: the OneSignal icon and the text "OneSignal React Native", with "OneSignal" in bold. This overrides the shared guide's logo SVG. `src/components/OneSignalIcon.tsx` draws the icon with `react-native-svg`, from `assets/onesignal_logo_icon_white.svg` in `sdk-shared`:
 
 ```tsx
 import OneSignalIcon from './src/components/OneSignalIcon';
