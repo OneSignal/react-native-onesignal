@@ -75,11 +75,9 @@ Runtime:
 
 - `react-native-onesignal` (local tarball)
 - `@react-native-async-storage/async-storage` for local persistence
-- `react-native-svg` for SVG rendering
-- `@react-native-vector-icons/material-icons` for Material icons
+- `react-native-svg` for the logo and icons
 - `@react-navigation/native`, `@react-navigation/native-stack` for navigation
 - `react-native-screens`, `react-native-safe-area-context` (navigation peer deps)
-- `react-native-toast-message` for toast/snackbar feedback
 
 Dev:
 
@@ -112,11 +110,7 @@ declare module '*.svg' {
 }
 ```
 
-Material icons: import from `@react-native-vector-icons/material-icons/static`. Both platforms autolink the package. Android copies the font during the build. On iOS, Swift Package Manager puts it in a resource bundle, so `UIAppFonts` needs the bundle path:
-
-```xml
-<string>RNVectorIconsMaterialIcons_RNVectorIconsMaterialIcons.bundle/fonts/MaterialIcons.ttf</string>
-```
+Material icons: `src/components/Icon.tsx` draws the few icons the demo uses with `react-native-svg`. To add one, copy its 24x24 path from Google's Material Icons into `PATHS`.
 
 ### Font
 
@@ -284,11 +278,11 @@ External ID is read in `useOneSignal.ts` during init (via `OneSignal.User.getExt
 
 ### Toast Messages
 
-- Single `ToastProvider` (`src/components/ToastProvider.tsx`) wraps `<App/>` in `App.tsx` and owns `react-native-toast-message`'s `<Toast position="bottom" bottomOffset={20} />` host plus the imperative `showSnackbar` function.
+- Single `ToastProvider` (`src/components/ToastProvider.tsx`) wraps `<App/>` in `App.tsx` and renders the snackbar 20 above the bottom edge with `Animated`, plus the imperative `showSnackbar` function.
 - The provider exports a `useSnackbar()` hook returning `(message: string) => void`. Section components call `const showSnackbar = useSnackbar()` at the top of the component body and invoke it from action handlers for the allowed actions (Outcomes, Custom Events, Location check).
-- Replace-on-show: `showSnackbar` calls `Toast.hide()` before `Toast.show({ type: 'info', text1: message, visibilityTime: TOAST_DURATION_MS })`.
+- Replace-on-show: a new message replaces the current one and restarts the timer.
 - Duration is the module-level constant `TOAST_DURATION_MS = 3000`.
-- Do not place a second `<Toast />` host anywhere else in the tree; the `ToastProvider` is the sole host.
+- Do not render a second `ToastProvider`; it is the sole snackbar host.
 - The OneSignal provider/hook must not hold toast state or expose toast messages.
 
 ### AppHeader
@@ -403,6 +397,7 @@ examples/demo/
 │   └── components/
 │       ├── AppHeader.tsx
 │       ├── ToastProvider.tsx
+│       ├── Icon.tsx
 │       ├── SectionCard.tsx
 │       ├── ToggleRow.tsx
 │       ├── ActionButton.tsx

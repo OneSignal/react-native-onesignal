@@ -13,9 +13,9 @@ import {
   type TextInputProps,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Icon from '@react-native-vector-icons/material-icons/static';
 
 import { AppColors, AppDialogStyles, AppInputProps, AppTextStyles, font } from '../../theme';
+import Icon from '../Icon';
 
 export interface DialogAction {
   label: string;
