@@ -254,11 +254,9 @@ Then AFTER initialize:
 
 ```typescript
 OneSignal.InAppMessages.setPaused(cachedPausedStatus);
-OneSignal.Location.setShared(cachedLocationShared);
-if (storedExternalUserId) OneSignal.login(storedExternalUserId);
 ```
 
-External ID is read in `useOneSignal.ts` during init (via `OneSignal.User.getExternalId()`) and via the user-change listener; there is no `AppContextProvider`.
+The native SDK persists external ID and location sharing, so the demo doesn't. Both are read in `useOneSignal.ts` during init (`OneSignal.User.getExternalId()`, `OneSignal.Location.isShared()`). External ID is also updated by the user-change listener and re-read when consent is given, since iOS returns none before that; there is no `AppContextProvider`.
 
 ### REST API service
 

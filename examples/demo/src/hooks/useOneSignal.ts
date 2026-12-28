@@ -267,20 +267,13 @@ function useOneSignalState(): UseOneSignalReturn {
 
     const load = async () => {
       const nextAppId = resolveAppId();
-      const [
-        nextConsentRequired,
-        nextPrivacyConsentGiven,
-        nextIamPaused,
-        nextLocationShared,
-        nextLanguage,
-      ] = await Promise.all([
-        preferences.getConsentRequired(),
-        preferences.getPrivacyConsent(),
-        preferences.getIamPaused(),
-        preferences.getLocationShared(),
-        preferences.getLanguage(),
-      ]);
-      const storedExternalUserId = (await preferences.getExternalUserId()) ?? undefined;
+      const [nextConsentRequired, nextPrivacyConsentGiven, nextIamPaused, nextLanguage] =
+        await Promise.all([
+          preferences.getConsentRequired(),
+          preferences.getPrivacyConsent(),
+          preferences.getIamPaused(),
+          preferences.getLanguage(),
+        ]);
       if (cancelled) return;
 
       apiService.setAppId(nextAppId);
@@ -296,11 +289,6 @@ function useOneSignalState(): UseOneSignalReturn {
       });
 
       OneSignal.InAppMessages.setPaused(nextIamPaused);
-      OneSignal.Location.setShared(nextLocationShared);
-
-      if (storedExternalUserId) {
-        OneSignal.login(storedExternalUserId);
-      }
 
       OneSignal.InAppMessages.addEventListener('willDisplay', handleIamWillDisplay);
       OneSignal.InAppMessages.addEventListener('didDisplay', handleIamDidDisplay);
@@ -319,15 +307,23 @@ function useOneSignalState(): UseOneSignalReturn {
 
       log.info(`Initialized with app ID: ${nextAppId}`);
 
-      const [externalId, initialOnesignalId, pushId, pushToken, pushOptedIn, hasPerm] =
-        await Promise.all([
-          OneSignal.User.getExternalId(),
-          OneSignal.User.getOnesignalId(),
-          OneSignal.User.pushSubscription.getIdAsync(),
-          OneSignal.User.pushSubscription.getTokenAsync(),
-          OneSignal.User.pushSubscription.getOptedInAsync(),
-          OneSignal.Notifications.getPermissionAsync(),
-        ]);
+      const [
+        externalId,
+        initialOnesignalId,
+        pushId,
+        pushToken,
+        pushOptedIn,
+        hasPerm,
+        nextLocationShared,
+      ] = await Promise.all([
+        OneSignal.User.getExternalId(),
+        OneSignal.User.getOnesignalId(),
+        OneSignal.User.pushSubscription.getIdAsync(),
+        OneSignal.User.pushSubscription.getTokenAsync(),
+        OneSignal.User.pushSubscription.getOptedInAsync(),
+        OneSignal.Notifications.getPermissionAsync(),
+        OneSignal.Location.isShared(),
+      ]);
       if (cancelled) return;
 
       setAppId(nextAppId);
@@ -345,7 +341,7 @@ function useOneSignalState(): UseOneSignalReturn {
       setIsReady(true);
 
       if (!userChanged) {
-        setExternalUserId(externalId ?? storedExternalUserId);
+        setExternalUserId(externalId ?? undefined);
         setOneSignalId(initialOnesignalId ?? undefined);
         if (initialOnesignalId) await fetchUserDataFromApi();
       }
@@ -394,7 +390,6 @@ function useOneSignalState(): UseOneSignalReturn {
 
     try {
       OneSignal.login(nextExternalUserId);
-      await preferences.setExternalUserId(nextExternalUserId);
       setExternalUserId(nextExternalUserId);
       await resetLanguagePicker();
       log.info(`Logged in as: ${nextExternalUserId}`);
@@ -418,7 +413,6 @@ function useOneSignalState(): UseOneSignalReturn {
     requestSequenceRef.current++;
     setIsLoading(false);
     OneSignal.logout();
-    await preferences.setExternalUserId(null);
     setExternalUserId(undefined);
     setAliasesList([]);
     setEmailsList([]);
@@ -439,6 +433,8 @@ function useOneSignalState(): UseOneSignalReturn {
     setPrivacyConsentGivenState(granted);
     OneSignal.setConsentGiven(granted);
     await preferences.setPrivacyConsent(granted);
+    // iOS reports no external ID until consent is given, so the value read at launch can be stale.
+    if (granted) setExternalUserId((await OneSignal.User.getExternalId()) ?? undefined);
   };
 
   // Memoized so HomeScreen's push-prompt useEffect dependency doesn't
@@ -586,7 +582,6 @@ function useOneSignalState(): UseOneSignalReturn {
   const setLocationShared = async (shared: boolean) => {
     setLocationSharedState(shared);
     OneSignal.Location.setShared(shared);
-    await preferences.setLocationShared(shared);
     log.info(shared ? 'Location sharing enabled' : 'Location sharing disabled');
   };
 

@@ -10,8 +10,7 @@ class DemoStorageModule(reactContext: ReactApplicationContext) : NativeDemoStora
 
   override fun getString(key: String): String? = preferences.getString(key, null)
 
-  // SharedPreferences treats a null value as a removal.
-  override fun setString(key: String, value: String?) {
+  override fun setString(key: String, value: String) {
     preferences.edit().putString(key, value).apply()
   }
 
