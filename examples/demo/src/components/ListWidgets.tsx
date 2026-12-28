@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import Icon from '@react-native-vector-icons/material-icons/static';
 
 import { AppColors, AppTextStyles, AppTheme, font } from '../theme';
+import Icon from './Icon';
 
 const REMOVE_ICON_SIZE = 16;
 const MIN_TOUCH_TARGET = 48;

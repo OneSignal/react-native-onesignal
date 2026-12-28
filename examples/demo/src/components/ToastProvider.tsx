@@ -1,21 +1,13 @@
 import type { FC, ReactNode } from 'react';
-import { createContext, useCallback, useContext } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import Toast, { type ToastConfig } from 'react-native-toast-message';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { Animated, StyleSheet, Text, useAnimatedValue } from 'react-native';
 
 import { AppColors, font } from '../theme';
 
 const TOAST_DURATION_MS = 3000;
+const FADE_DURATION_MS = 200;
 
 type ShowSnackbar = (message: string) => void;
-
-const toastConfig: ToastConfig = {
-  info: ({ text1 }) => (
-    <View style={styles.snackbar}>
-      <Text style={styles.text}>{text1}</Text>
-    </View>
-  ),
-};
 
 const ToastContext = createContext<ShowSnackbar | null>(null);
 
@@ -24,17 +16,45 @@ interface ToastProviderProps {
 }
 
 export const ToastProvider: FC<ToastProviderProps> = ({ children }) => {
-  const showSnackbar = useCallback<ShowSnackbar>((message) => {
-    // Hide first so a new message replaces any in-flight toast and restarts
-    // the visibility timer instead of queuing behind it.
-    Toast.hide();
-    Toast.show({ type: 'info', text1: message, visibilityTime: TOAST_DURATION_MS });
-  }, []);
+  // A new object per call restarts the timer even when the text repeats.
+  const [toast, setToast] = useState<{ message: string } | null>(null);
+  const showSnackbar = useCallback<ShowSnackbar>((message) => setToast({ message }), []);
+  const visibility = useAnimatedValue(0);
+
+  useEffect(() => {
+    if (!toast) return;
+
+    const fadeTo = (toValue: number) =>
+      Animated.timing(visibility, { toValue, duration: FADE_DURATION_MS, useNativeDriver: true });
+
+    visibility.setValue(0);
+    fadeTo(1).start();
+    const timer = setTimeout(() => {
+      fadeTo(0).start(({ finished }) => {
+        if (finished) setToast(null);
+      });
+    }, TOAST_DURATION_MS);
+
+    return () => {
+      clearTimeout(timer);
+      visibility.stopAnimation();
+    };
+  }, [toast, visibility]);
+
+  const translateY = visibility.interpolate({ inputRange: [0, 1], outputRange: [20, 0] });
 
   return (
     <ToastContext.Provider value={showSnackbar}>
       {children}
-      <Toast config={toastConfig} position="bottom" bottomOffset={20} />
+      {toast && (
+        <Animated.View
+          style={[styles.snackbar, { opacity: visibility, transform: [{ translateY }] }]}
+          pointerEvents="none"
+          accessibilityLiveRegion="polite"
+        >
+          <Text style={styles.text}>{toast.message}</Text>
+        </Animated.View>
+      )}
     </ToastContext.Provider>
   );
 };
@@ -49,7 +69,10 @@ export function useSnackbar(): ShowSnackbar {
 
 const styles = StyleSheet.create({
   snackbar: {
-    width: '92%',
+    position: 'absolute',
+    bottom: 20,
+    left: '4%',
+    right: '4%',
     backgroundColor: AppColors.osInk,
     borderRadius: 10,
     paddingHorizontal: 16,

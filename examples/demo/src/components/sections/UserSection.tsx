@@ -1,12 +1,12 @@
 import React, { useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import Icon from '@react-native-vector-icons/material-icons/static';
 
 import { AppColors, AppTextStyles, AppTheme } from '../../theme';
 import ActionButton from '../ActionButton';
 import ButtonGrid from '../ButtonGrid';
 import CardKvRow from '../CardKvRow';
 import DropdownMenu, { type DropdownAnchor, type DropdownOption } from '../DropdownMenu';
+import Icon from '../Icon';
 import SingleInputModal from '../modals/SingleInputModal';
 import SectionCard from '../SectionCard';
 
