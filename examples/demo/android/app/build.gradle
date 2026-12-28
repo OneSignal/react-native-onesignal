@@ -84,7 +84,7 @@ if (firebaseInstallationIdEnabled && !hasGoogleServices) {
 }
 
 // E2E passes `-PDEMO_BUNDLE_ID=com.onesignal.sdkdemo` to match its google-services.json.
-def demoBundleId = (findProperty("DEMO_BUNDLE_ID") ?: "").toString().trim() ?: "com.onesignal.example"
+def demoBundleId = (findProperty("DEMO_BUNDLE_ID") ?: "").toString().trim()
 
 android {
     ndkVersion rootProject.ext.ndkVersion
@@ -93,7 +93,11 @@ android {
 
     namespace "com.onesignal.sdkdemo"
     defaultConfig {
-        applicationId demoBundleId
+        // `react-native run-android` reads the app to launch from this line, so it must stay a string literal.
+        applicationId "com.onesignal.example"
+        if (demoBundleId) {
+            applicationId demoBundleId
+        }
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
