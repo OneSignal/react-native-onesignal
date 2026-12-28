@@ -74,7 +74,6 @@ Package scripts (`examples/demo/package.json`):
 Runtime:
 
 - `react-native-onesignal` (local tarball)
-- `@react-native-async-storage/async-storage` for local persistence
 - `react-native-svg` for the logo and icons
 - `@react-navigation/native`, `@react-navigation/native-stack` for navigation
 - `react-native-screens`, `react-native-safe-area-context` (navigation peer deps)
@@ -236,13 +235,14 @@ OneSignal.User.addEventListener('change', handler);
 
 ### Persistence
 
-- `PreferencesService` wraps `AsyncStorage`
+- `PreferencesService` wraps `src/services/storage.ts`, which uses React Native's `Settings` (`NSUserDefaults`) on iOS and `SharedPreferences` on Android.
+- The Android side is a small Turbo Module: the spec is `src/specs/NativeDemoStorage.android.ts`, the Kotlin code is `DemoStorageModule.kt`, and `MainApplication.kt` registers `DemoStoragePackage`. `codegenConfig` in `package.json` generates the bindings during the build.
 - Selected language is persisted for the User section dropdown only; the native SDK keeps its own language, so it is not re-applied on launch. Login and logout reset the picker to Device Default by clearing the cached value only. They don't call `setLanguage`, since `''` sends the device language and would overwrite the user's backend value.
 - Triggers list (`triggersList`) is NOT persisted
 
 ### SDK State Restoration
 
-In `useOneSignal.ts`, restore from `AsyncStorage` BEFORE `initialize`:
+In `useOneSignal.ts`, restore from `PreferencesService` BEFORE `initialize`:
 
 ```typescript
 OneSignal.setConsentRequired(cachedConsentRequired);
@@ -387,6 +387,7 @@ examples/demo/
 │   ├── services/
 │   │   ├── OneSignalApiService.ts
 │   │   ├── PreferencesService.ts
+│   │   ├── storage.ts
 │   │   ├── Clipboard.ts
 │   │   └── TooltipHelper.ts
 │   ├── hooks/

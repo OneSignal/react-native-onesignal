@@ -1,4 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getString, setString } from './storage';
 
 const KEYS = {
   CONSENT_REQUIRED: 'onesignal_consent_required',
@@ -20,59 +20,55 @@ class PreferencesService {
   }
 
   async getConsentRequired(): Promise<boolean> {
-    const value = await AsyncStorage.getItem(KEYS.CONSENT_REQUIRED);
+    const value = getString(KEYS.CONSENT_REQUIRED);
     return value === 'true';
   }
 
   async setConsentRequired(required: boolean): Promise<void> {
-    await AsyncStorage.setItem(KEYS.CONSENT_REQUIRED, String(required));
+    setString(KEYS.CONSENT_REQUIRED, String(required));
   }
 
   async getPrivacyConsent(): Promise<boolean> {
-    const value = await AsyncStorage.getItem(KEYS.PRIVACY_CONSENT);
+    const value = getString(KEYS.PRIVACY_CONSENT);
     return value === 'true';
   }
 
   async setPrivacyConsent(granted: boolean): Promise<void> {
-    await AsyncStorage.setItem(KEYS.PRIVACY_CONSENT, String(granted));
+    setString(KEYS.PRIVACY_CONSENT, String(granted));
   }
 
   async getExternalUserId(): Promise<string | null> {
-    return AsyncStorage.getItem(KEYS.EXTERNAL_USER_ID);
+    return getString(KEYS.EXTERNAL_USER_ID);
   }
 
   async setExternalUserId(userId: string | null): Promise<void> {
-    if (userId === null) {
-      await AsyncStorage.removeItem(KEYS.EXTERNAL_USER_ID);
-    } else {
-      await AsyncStorage.setItem(KEYS.EXTERNAL_USER_ID, userId);
-    }
+    setString(KEYS.EXTERNAL_USER_ID, userId);
   }
 
   async getLocationShared(): Promise<boolean> {
-    const value = await AsyncStorage.getItem(KEYS.LOCATION_SHARED);
+    const value = getString(KEYS.LOCATION_SHARED);
     return value === 'true';
   }
 
   async setLocationShared(shared: boolean): Promise<void> {
-    await AsyncStorage.setItem(KEYS.LOCATION_SHARED, String(shared));
+    setString(KEYS.LOCATION_SHARED, String(shared));
   }
 
   async getIamPaused(): Promise<boolean> {
-    const value = await AsyncStorage.getItem(KEYS.IAM_PAUSED);
+    const value = getString(KEYS.IAM_PAUSED);
     return value === 'true';
   }
 
   async setIamPaused(paused: boolean): Promise<void> {
-    await AsyncStorage.setItem(KEYS.IAM_PAUSED, String(paused));
+    setString(KEYS.IAM_PAUSED, String(paused));
   }
 
   async getLanguage(): Promise<string> {
-    return (await AsyncStorage.getItem(KEYS.LANGUAGE)) ?? '';
+    return getString(KEYS.LANGUAGE) ?? '';
   }
 
   async setLanguage(language: string): Promise<void> {
-    await AsyncStorage.setItem(KEYS.LANGUAGE, language);
+    setString(KEYS.LANGUAGE, language);
   }
 }
 

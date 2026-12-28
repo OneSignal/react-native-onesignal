@@ -14,7 +14,6 @@
     "start": "react-native start"
   },
   "dependencies": {
-    "@react-native-async-storage/async-storage": "^2.2.1",
     "@react-navigation/native": "^7.5.2",
     "@react-navigation/native-stack": "^7.21.1",
     "react": "19.3.0",
@@ -42,5 +41,13 @@
   "engines": {
     "node": ">= 22.11.0"
   },
-  "packageManager": "bun@1.4.5"
+  "packageManager": "bun@1.4.5",
+  "codegenConfig": {
+    "name": "DemoSpecs",
+    "type": "modules",
+    "jsSrcsDir": "src/specs",
+    "android": {
+      "javaPackageName": "com.onesignal.sdkdemo"
+    }
+  }
 }
