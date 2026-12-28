@@ -17,7 +17,6 @@
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
 		94F7C9B714A718310DA6BE9C /* ReactHeaders in Frameworks */ = {isa = PBXBuildFile; productRef = 512EBECF5434FD7A6AF7C967 /* ReactHeaders */; };
-		971317A7133E69F342A69D73 /* MaterialCommunityIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F0AB64AE62938C7016FF5D5D /* MaterialCommunityIcons.ttf */; };
 		F05F1E0000000000000000BB /* GoogleSansFlex-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F05F1E0000000000000000AA /* GoogleSansFlex-Regular.ttf */; };
 		F05F1E0100000000000000BB /* GoogleSansFlex-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F05F1E0100000000000000AA /* GoogleSansFlex-Medium.ttf */; };
 		F05F1E0200000000000000BB /* GoogleSansFlex-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F05F1E0200000000000000AA /* GoogleSansFlex-SemiBold.ttf */; };
@@ -34,7 +33,6 @@
 		B10000000000000000000003 /* template-bookmark-icon.png in Resources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* template-bookmark-icon.png */; };
 		B10000000000000000000004 /* template-share-icon.png in Resources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* template-share-icon.png */; };
 		BB68C614BBE2B4BDEA04F2B6 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEFF24CDEE2A22243C2367DC /* SceneDelegate.swift */; };
-		CA43A77D745E0E4B4935506E /* MaterialIcons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A3553ED0BBFEB56A1CCFC2E4 /* MaterialIcons.ttf */; };
 		D6BD17EA9023C9F39246B71F /* Autolinked in Frameworks */ = {isa = PBXBuildFile; productRef = 3AFDEFB917B01458307FDE0A /* Autolinked */; };
 		E885B6D9D4EF7CE70C3C29AD /* OneSignalFramework in Frameworks */ = {isa = PBXBuildFile; productRef = 57276849FA0EFBB5ABFF896E /* OneSignalFramework */; };
 /* End PBXBuildFile section */
@@ -91,11 +89,9 @@
 		A20000000000000000000009 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		A2000000000000000000000A /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		A20000000000000000000011 /* demo.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = demo.entitlements; path = demo/demo.entitlements; sourceTree = "<group>"; };
-		A3553ED0BBFEB56A1CCFC2E4 /* MaterialIcons.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = MaterialIcons.ttf; path = "../node_modules/react-native-vector-icons/Fonts/MaterialIcons.ttf"; sourceTree = SOURCE_ROOT; };
 		B20000000000000000000001 /* template-bookmark-icon.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = "template-bookmark-icon.png"; path = "demo/template-bookmark-icon.png"; sourceTree = "<group>"; };
 		B20000000000000000000002 /* template-share-icon.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = "template-share-icon.png"; path = "demo/template-share-icon.png"; sourceTree = "<group>"; };
 		BEFF24CDEE2A22243C2367DC /* SceneDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = demo/SceneDelegate.swift; sourceTree = "<group>"; };
-		F0AB64AE62938C7016FF5D5D /* MaterialCommunityIcons.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = MaterialCommunityIcons.ttf; path = "../node_modules/react-native-vector-icons/Fonts/MaterialCommunityIcons.ttf"; sourceTree = SOURCE_ROOT; };
 		F05F1E0000000000000000AA /* GoogleSansFlex-Regular.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = GoogleSansFlex-Regular.ttf; path = "../assets/fonts/GoogleSansFlex-Regular.ttf"; sourceTree = SOURCE_ROOT; };
 		F05F1E0100000000000000AA /* GoogleSansFlex-Medium.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = GoogleSansFlex-Medium.ttf; path = "../assets/fonts/GoogleSansFlex-Medium.ttf"; sourceTree = SOURCE_ROOT; };
 		F05F1E0200000000000000AA /* GoogleSansFlex-SemiBold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = GoogleSansFlex-SemiBold.ttf; path = "../assets/fonts/GoogleSansFlex-SemiBold.ttf"; sourceTree = SOURCE_ROOT; };
@@ -200,8 +196,6 @@
 		9BD38812D963C70E9A381D81 /* Fonts */ = {
 			isa = PBXGroup;
 			children = (
-				A3553ED0BBFEB56A1CCFC2E4 /* MaterialIcons.ttf */,
-				F0AB64AE62938C7016FF5D5D /* MaterialCommunityIcons.ttf */,
 				F05F1E0000000000000000AA /* GoogleSansFlex-Regular.ttf */,
 				F05F1E0100000000000000AA /* GoogleSansFlex-Medium.ttf */,
 				F05F1E0200000000000000AA /* GoogleSansFlex-SemiBold.ttf */,
@@ -359,8 +353,6 @@
 				5F8F7D5C84F8947D278D5B06 /* PrivacyInfo.xcprivacy in Resources */,
 				B10000000000000000000001 /* template-bookmark-icon.png in Resources */,
 				B10000000000000000000002 /* template-share-icon.png in Resources */,
-				CA43A77D745E0E4B4935506E /* MaterialIcons.ttf in Resources */,
-				971317A7133E69F342A69D73 /* MaterialCommunityIcons.ttf in Resources */,
 				F05F1E0000000000000000BB /* GoogleSansFlex-Regular.ttf in Resources */,
 				F05F1E0100000000000000BB /* GoogleSansFlex-Medium.ttf in Resources */,
 				F05F1E0200000000000000BB /* GoogleSansFlex-SemiBold.ttf in Resources */,

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
-import Icon from 'react-native-vector-icons/MaterialIcons';
+import Icon from '@react-native-vector-icons/material-icons/static';
 
 import { DEFAULT_APP_ID } from '../../config';
 import { AppColors, AppTextStyles, AppTheme, font } from '../../theme';
