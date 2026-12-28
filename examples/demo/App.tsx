@@ -39,7 +39,7 @@ function App() {
                     <View style={headerStyles.container}>
                       <OneSignalIcon height={22} width={22} />
                       <Text style={AppTextStyles.headerTitle}>
-                        <Text style={font('bold')}>OneSignal</Text> React Native
+                        <Text style={font('semibold')}>OneSignal</Text> React Native
                       </Text>
                     </View>
                   ),
