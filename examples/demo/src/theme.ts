@@ -53,6 +53,7 @@ export function font(weight: FontWeight = 'regular'): TextStyle {
 
 export const AppTextStyles = StyleSheet.create({
   headline: { ...font('semibold'), fontSize: 20, color: AppColors.osInk },
+  headerTitle: { ...font('medium'), fontSize: 16, color: AppColors.white },
   bodyLarge: { ...font(), fontSize: 16, color: AppColors.osInk },
   bodyMedium: { ...font(), fontSize: 14, color: AppColors.osInk },
   rowLabel: { ...font('medium'), fontSize: 13, color: AppColors.osInk },

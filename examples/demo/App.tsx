@@ -11,7 +11,7 @@ import { OneSignalProvider } from './src/hooks/useOneSignal';
 import HomeScreen from './src/screens/HomeScreen';
 import SecondaryScreen from './src/screens/SecondaryScreen';
 import TooltipHelper from './src/services/TooltipHelper';
-import { AppColors, AppTextStyles } from './src/theme';
+import { AppTextStyles } from './src/theme';
 
 const Stack = createNativeStackNavigator();
 
@@ -38,7 +38,7 @@ function App() {
                   headerTitle: () => (
                     <View style={headerStyles.container}>
                       <OneSignalIcon height={22} width={22} style={headerStyles.icon} />
-                      <Text style={headerStyles.title}>OneSignal React-Native</Text>
+                      <Text style={AppTextStyles.headerTitle}>OneSignal React-Native</Text>
                     </View>
                   ),
                 }}
@@ -63,10 +63,6 @@ const headerStyles = StyleSheet.create({
   },
   icon: {
     marginRight: 8,
-  },
-  title: {
-    ...AppTextStyles.bodyLarge,
-    color: AppColors.white,
   },
 });
 
