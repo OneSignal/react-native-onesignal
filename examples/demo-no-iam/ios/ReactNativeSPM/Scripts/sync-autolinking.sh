@@ -39,6 +39,12 @@ if [ -z "$RN_DIR" ] || [ ! -f "$RN_DIR/scripts/setup-apple-spm.js" ]; then
   RN_DIR="../node_modules/react-native"
 fi
 
+AUTOLINKED_MANIFEST="$SRCROOT/build/generated/autolinking/Package.swift"
+OLD_SUM=""
+if [ -f "$AUTOLINKED_MANIFEST" ]; then
+  OLD_SUM="$(cksum < "$AUTOLINKED_MANIFEST")"
+fi
+
 STAMP="$SRCROOT/build/generated/autolinking/.spm-sync-stamp"
 PLUGIN_MISMATCH="$SRCROOT/build/generated/autolinking/.spm-plugin-mismatch"
 PLUGIN_FRAMEWORKS="$SRCROOT/build/generated/autolinking/.spm-plugin-flavored-frameworks.json"
@@ -224,3 +230,9 @@ if [ "$STALE" -eq 1 ]; then
   fi
 fi
 
+
+# Xcode planned this build with the old package graph; the next uses the new.
+if [ -n "$OLD_SUM" ] && [ "$(cksum < "$AUTOLINKED_MANIFEST")" != "$OLD_SUM" ]; then
+  echo "error: React Native SwiftPM: native modules changed. Build again."
+  exit 1
+fi

@@ -1,13 +1,13 @@
 diff --git a/Package.swift b/Package.swift
 new file mode 100644
-index 0000000000000000000000000000000000000000..016c54726cc00514e537a8d177170f3b843eb252
+index 0000000000000000000000000000000000000000..84acdd755dfe31871fc52c00bfab65c3218cc485
 --- /dev/null
 +++ b/Package.swift
 @@ -0,0 +1,42 @@
 +// swift-tools-version: 6.0
 +// AUTO-SCAFFOLDED by react-native spm scaffold — safe to edit & commit via patch-package.
-+// AUTO-SCAFFOLDED-VERSION: 20
-+// Cache slot: 0.88.1/dual-flavor
++// AUTO-SCAFFOLDED-VERSION: 22
++// Cache slot: 0.89.1/dual-flavor
 +// Edit the contents below if needed and re-run `npx patch-package <dep-name>`
 +// to persist across `npm install`. To regenerate from the podspec, remove
 +// this file (or just this marker) and re-run `npx react-native spm scaffold`.
@@ -39,13 +39,26 @@ index 0000000000000000000000000000000000000000..016c54726cc00514e537a8d177170f3b
 +                "RNVectorIconsManager/RNVectorIconsManager.mm",
 +            ],
 +            publicHeadersPath: "RNVectorIconsManager",
-+            cSettings: [.headerSearchPath("RNVectorIconsManager"), .headerSearchPath("."), .unsafeFlags(["-include", "react-native-spm-prefix.h"])],
-+            cxxSettings: [.headerSearchPath("RNVectorIconsManager"), .headerSearchPath("."), .unsafeFlags(["-include", "react-native-spm-prefix.h"]), .define("DEBUG", .when(configuration: .debug)), .define("NDEBUG", .when(configuration: .release))],
++            cSettings: [.define("RCT_NEW_ARCH_ENABLED", to: "1"), .headerSearchPath("RNVectorIconsManager"), .headerSearchPath("."), .unsafeFlags(["-include", "react-native-spm-prefix.h"])],
++            cxxSettings: [.define("RCT_NEW_ARCH_ENABLED", to: "1"), .headerSearchPath("RNVectorIconsManager"), .headerSearchPath("."), .unsafeFlags(["-include", "react-native-spm-prefix.h"]), .define("DEBUG", .when(configuration: .debug)), .define("NDEBUG", .when(configuration: .release))],
 +            linkerSettings: [.linkedFramework("UIKit"), .linkedFramework("Foundation"), .linkedFramework("CoreGraphics")]
 +        ),
 +    ],
 +    cxxLanguageStandard: .cxx20
 +)
+diff --git a/RNVectorIconsManager/RNVectorIconsManager.mm b/RNVectorIconsManager/RNVectorIconsManager.mm
+index 73b94c4b4d193871d3ed605920a3dcec23fc8086..c0ac0c71511606edff88054e712c41ee97f23021 100644
+--- a/RNVectorIconsManager/RNVectorIconsManager.mm
++++ b/RNVectorIconsManager/RNVectorIconsManager.mm
+@@ -14,7 +14,7 @@
+ #import <React/RCTFont.h>
+ // Thanks to this guard, we won't import this header when we build for the old architecture.
+ #ifdef RCT_NEW_ARCH_ENABLED
+-#import "RNVectorIconsSpec.h"
++#import <RNVectorIconsSpec/RNVectorIconsSpec.h>
+ #endif
+ 
+ 
 diff --git a/package.json b/package.json
 index 585a8d5f479e65a34220255de9ec83faf092938f..c3c49bea08fa5bcbacdc94ac163b2b8f76b7a3d5 100644
 --- a/package.json
