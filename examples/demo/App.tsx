@@ -4,8 +4,8 @@ import React, { useEffect } from 'react';
 import { StatusBar, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import OneSignalLogo from './assets/onesignal_logo.svg';
 import AppHeader from './src/components/AppHeader';
+import OneSignalIcon from './src/components/OneSignalIcon';
 import { ToastProvider } from './src/components/ToastProvider';
 import { OneSignalProvider } from './src/hooks/useOneSignal';
 import HomeScreen from './src/screens/HomeScreen';
@@ -37,8 +37,8 @@ function App() {
                 options={{
                   headerTitle: () => (
                     <View style={headerStyles.container}>
-                      <OneSignalLogo height={22} width={99} style={headerStyles.logo} />
-                      <Text style={headerStyles.subtitle}>React Native</Text>
+                      <OneSignalIcon height={22} width={22} style={headerStyles.icon} />
+                      <Text style={headerStyles.title}>OneSignal React-Native</Text>
                     </View>
                   ),
                 }}
@@ -61,10 +61,10 @@ const headerStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  logo: {
+  icon: {
     marginRight: 8,
   },
-  subtitle: {
+  title: {
     ...AppTextStyles.bodyLarge,
     color: AppColors.white,
   },

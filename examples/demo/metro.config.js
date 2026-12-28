@@ -9,24 +9,14 @@ const path = require('node:path');
  *
  * @type {import('@react-native/metro-config').MetroConfig}
  */
-const defaultConfig = getDefaultConfig(__dirname);
-const { assetExts, sourceExts } = defaultConfig.resolver;
 const envPath = path.join(__dirname, '.env');
-const envContents = fs.existsSync(envPath) ? fs.readFileSync(envPath, 'utf8') : null;
-const envHash = envContents
-  ? crypto.createHash('sha1').update(envContents).digest('hex')
+const envHash = fs.existsSync(envPath)
+  ? crypto.createHash('sha1').update(fs.readFileSync(envPath)).digest('hex')
   : 'missing';
 
 const config = {
   // react-native-dotenv does not include .env in Metro's transform cache key.
   cacheVersion: `env-${envHash}`,
-  transformer: {
-    babelTransformerPath: require.resolve('react-native-svg-transformer'),
-  },
-  resolver: {
-    assetExts: assetExts.filter((ext) => ext !== 'svg'),
-    sourceExts: [...sourceExts, 'svg'],
-  },
 };
 
-module.exports = mergeConfig(defaultConfig, config);
+module.exports = mergeConfig(getDefaultConfig(__dirname), config);
