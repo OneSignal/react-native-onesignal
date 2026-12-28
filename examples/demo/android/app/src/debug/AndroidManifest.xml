@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+      React Native's debug manifest declares this, which on Android 17 shows a "nearby devices" prompt
+      over a blank screen before the bundle loads. Metro is reachable without it while targetSdkVersion
+      is below 37.
+    -->
+    <uses-permission
+        android:name="android.permission.ACCESS_LOCAL_NETWORK"
+        tools:node="remove" />
+
+</manifest>
