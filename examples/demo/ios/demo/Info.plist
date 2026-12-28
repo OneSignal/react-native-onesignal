@@ -79,8 +79,7 @@
 	</array>
 	<key>UIAppFonts</key>
 	<array>
-		<string>MaterialIcons.ttf</string>
-		<string>MaterialCommunityIcons.ttf</string>
+		<string>RNVectorIconsMaterialIcons_RNVectorIconsMaterialIcons.bundle/fonts/MaterialIcons.ttf</string>
 		<string>GoogleSansFlex-Regular.ttf</string>
 		<string>GoogleSansFlex-Medium.ttf</string>
 		<string>GoogleSansFlex-SemiBold.ttf</string>

@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import Icon from 'react-native-vector-icons/MaterialIcons';
+import Icon from '@react-native-vector-icons/material-icons/static';
 
 import { AppColors, AppTextStyles, AppTheme } from '../../theme';
 import ActionButton from '../ActionButton';

@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Icon from 'react-native-vector-icons/MaterialIcons';
+import Icon from '@react-native-vector-icons/material-icons/static';
 
 import { clearLogs, useLogs } from '../services/LogService';
 import { AppColors, font } from '../theme';

@@ -76,7 +76,7 @@ Runtime:
 - `react-native-onesignal` (local tarball)
 - `@react-native-async-storage/async-storage` for local persistence
 - `react-native-svg` for SVG rendering
-- `react-native-vector-icons` for Material icons
+- `@react-native-vector-icons/material-icons` for Material icons
 - `@react-navigation/native`, `@react-navigation/native-stack` for navigation
 - `react-native-screens`, `react-native-safe-area-context` (navigation peer deps)
 - `react-native-toast-message` for toast/snackbar feedback
@@ -85,7 +85,6 @@ Dev:
 
 - `react-native-svg-transformer` for importing `.svg` files as components
 - `react-native-dotenv` Babel plugin for `.env` loading
-- `@types/react-native-vector-icons`
 
 Metro config for SVG:
 
@@ -113,12 +112,10 @@ declare module '*.svg' {
 }
 ```
 
-iOS vector-icons: autolinked through React Native's Swift Package Manager mode. The package ships no `Package.swift`, so `patches/` adds a scaffolded one (`react-native spm scaffold`).
+Material icons: import from `@react-native-vector-icons/material-icons/static`. Both platforms autolink the package. Android copies the font during the build. On iOS, Swift Package Manager puts it in a resource bundle, so `UIAppFonts` needs the bundle path:
 
-Android setup: add to `android/app/build.gradle`:
-
-```groovy
-apply from: "../../node_modules/react-native-vector-icons/fonts.gradle"
+```xml
+<string>RNVectorIconsMaterialIcons_RNVectorIconsMaterialIcons.bundle/fonts/MaterialIcons.ttf</string>
 ```
 
 ### Font
