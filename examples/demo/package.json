@@ -28,7 +28,6 @@
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
-    "@babel/preset-env": "^7.25.3",
     "@babel/runtime": "^7.25.0",
     "@react-native-community/cli": "21.1.2",
     "@react-native-community/cli-platform-android": "21.1.2",
