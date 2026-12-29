@@ -1,7 +1,8 @@
 #import <Foundation/Foundation.h>
 #import <UserNotifications/UserNotifications.h>
 
-@interface RCTOneSignalExtensionService : NSObject
+__deprecated_msg("Import OneSignalExtension and call its methods directly.")
+    @interface RCTOneSignalExtensionService : NSObject
 + (void)serviceExtensionTimeWillExpireRequest:
             (UNNotificationRequest *_Nonnull)request
                withMutableNotificationContent:
@@ -13,6 +14,6 @@
                           withContent:
                               (UNMutableNotificationContent *_Nullable)content
                    withContentHandler:
-                       (void (^)(UNNotificationContent *_Nonnull))
-                           contentHandler;
+                       (void (^_Null_unspecified)(
+                           UNNotificationContent *_Nonnull))contentHandler;
 @end

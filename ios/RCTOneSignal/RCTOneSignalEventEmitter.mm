@@ -40,7 +40,7 @@ static id OSDecodeNullSentinels(id value) {
   return value;
 }
 
-@interface RCTOneSignalEventEmitter ()
+@interface RCTOneSignalEventEmitter () <OSNotificationLifecycleListener>
 - (void)emitEventWithName:(NSString *)name body:(NSDictionary *)body;
 @end
 

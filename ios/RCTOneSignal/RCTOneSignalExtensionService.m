@@ -16,8 +16,8 @@
                           withContent:
                               (UNMutableNotificationContent *_Nullable)content
                    withContentHandler:
-                       (void (^)(UNNotificationContent *_Nonnull))
-                           contentHandler {
+                       (void (^_Null_unspecified)(
+                           UNNotificationContent *_Nonnull))contentHandler {
   [OneSignal didReceiveNotificationExtensionRequest:request
                      withMutableNotificationContent:content
                                  withContentHandler:contentHandler];

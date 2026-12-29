@@ -25,8 +25,11 @@
   OneSignalWrapper.sdkType = @"reactnative";
   OneSignalWrapper.sdkVersion = @"050701";
   // initialize the SDK with a nil app ID so cold start click listeners can be
-  // triggered
+  // triggered. The native SDK accepts nil here even though its header says nonnull.
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wnonnull"
   [OneSignal initialize:nil withLaunchOptions:launchOptions];
+#pragma clang diagnostic pop
   didInitialize = true;
 }
 
