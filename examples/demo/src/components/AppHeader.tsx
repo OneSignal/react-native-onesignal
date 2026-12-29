@@ -1,30 +1,25 @@
-import { useNavigation } from '@react-navigation/native';
-import type { NativeStackHeaderProps } from '@react-navigation/native-stack';
-import React from 'react';
+import React, { type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppColors, AppTextStyles } from '../theme';
 import Icon from './Icon';
 
-export default function AppHeader({ options, back }: NativeStackHeaderProps) {
-  const navigation = useNavigation();
-  const insets = useSafeAreaInsets();
+interface Props {
+  title: ReactNode;
+  onBack?: () => void;
+}
 
-  const titleNode =
-    typeof options.headerTitle === 'function' ? (
-      options.headerTitle({ children: options.title ?? '', tintColor: AppColors.white })
-    ) : (
-      <Text style={styles.title}>{options.headerTitle ?? options.title ?? ''}</Text>
-    );
+export default function AppHeader({ title, onBack }: Props) {
+  const insets = useSafeAreaInsets();
 
   return (
     <View style={[styles.wrap, { paddingTop: insets.top }]}>
       <View style={styles.bar}>
         <View style={styles.side}>
-          {back ? (
+          {onBack ? (
             <Pressable
-              onPress={navigation.goBack}
+              onPress={onBack}
               hitSlop={4}
               accessibilityRole="button"
               accessibilityLabel="Back"
@@ -34,7 +29,9 @@ export default function AppHeader({ options, back }: NativeStackHeaderProps) {
             </Pressable>
           ) : null}
         </View>
-        <View style={styles.center}>{titleNode}</View>
+        <View style={styles.center}>
+          {typeof title === 'string' ? <Text style={styles.title}>{title}</Text> : title}
+        </View>
         <View style={styles.side} />
       </View>
     </View>

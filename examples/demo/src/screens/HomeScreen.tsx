@@ -1,4 +1,3 @@
-import { useNavigation } from '@react-navigation/native';
 import React, { useEffect, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -27,8 +26,11 @@ import OneSignalApiService from '../services/OneSignalApiService';
 import TooltipHelper, { TooltipData } from '../services/TooltipHelper';
 import { AppColors, AppSpacing } from '../theme';
 
-export default function HomeScreen() {
-  const navigation = useNavigation();
+interface Props {
+  onNextScreen: () => void;
+}
+
+export default function HomeScreen({ onNextScreen }: Props) {
   const os = useOneSignal();
   const { isReady, promptPush } = os;
   const insets = useSafeAreaInsets();
@@ -177,7 +179,7 @@ export default function HomeScreen() {
         <ActionButton
           label="Next Screen"
           variant="secondary"
-          onPress={() => navigation.navigate('Secondary' as never)}
+          onPress={onNextScreen}
           testID="next_screen_button"
         />
       </ScrollView>

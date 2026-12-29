@@ -75,8 +75,7 @@ Runtime:
 
 - `react-native-onesignal` (local tarball)
 - `react-native-svg` for the logo and icons
-- `@react-navigation/native`, `@react-navigation/native-stack` for navigation
-- `react-native-screens`, `react-native-safe-area-context` (navigation peer deps)
+- `react-native-safe-area-context` for status bar and home indicator insets
 
 Dev:
 
@@ -153,7 +152,7 @@ REST API client uses built-in `fetch` (see `OneSignalApiService`).
 
 ## SDK Initialization & Observers
 
-All SDK init, listeners, and state restoration live inside `src/hooks/useOneSignal.ts` in a `useEffect` that runs after first render. `App.tsx` only sets up navigation, calls `TooltipHelper.init()`, and wraps the tree in `OneSignalProvider` + `ToastProvider`.
+All SDK init, listeners, and state restoration live inside `src/hooks/useOneSignal.ts` in a `useEffect` that runs after first render. `App.tsx` only switches between the two screens, calls `TooltipHelper.init()`, and sets up `ToastProvider` (whole app) and `OneSignalProvider` (home screen only).
 
 Inside the hook's load function:
 
@@ -200,7 +199,7 @@ OneSignal.User.addEventListener('change', handler);
 ## State Management (provider + hook)
 
 - State lives in a single `OneSignalProvider` exposed via `useOneSignal()` (`src/hooks/useOneSignal.ts`). No Context+reducer, no repository class. The hook uses many `useState` hooks internally.
-- SDK init: all SDK init, listeners, and state restoration happen inside `useOneSignal.ts` in a `useEffect` (after first render). `App.tsx` only sets up navigation, `TooltipHelper.init()`, and the `OneSignalProvider` + `ToastProvider` wrappers.
+- SDK init: all SDK init, listeners, and state restoration happen inside `useOneSignal.ts` in a `useEffect` (after first render). `App.tsx` only handles screen switching, `TooltipHelper.init()`, and the `OneSignalProvider` + `ToastProvider` wrappers.
 - Restoration order: consent flags BEFORE `OneSignal.initialize(...)`; IAM paused + location shared AFTER initialize; `OneSignal.login(storedExternalUserId)` after initialize if cached.
 - Stale-result protection: `requestSequenceRef` in the hook drops out-of-date REST results from rapid back-to-back fetches.
 - REST client: `OneSignalApiService` singleton for push sends, user fetch, and Live Activity update/end.
@@ -258,11 +257,13 @@ The native SDK persists external ID and location sharing, so the demo doesn't. B
 
 ### AppHeader
 
-- `src/components/AppHeader.tsx` is a custom stack header with a back button and `useSafeAreaInsets()` padding; wired via `screenOptions.header` in `App.tsx`'s `Stack.Navigator`.
+- `src/components/AppHeader.tsx` takes a `title` and an optional `onBack`, which shows the back button. It pads for the status bar with `useSafeAreaInsets()`.
 
 ### Secondary Screen
 
-- Title set via React Navigation header options
+- No navigation library: `App.tsx` swaps the screens with `useState`. This overrides the shared guide's pushed screen.
+- `OneSignalProvider` wraps only the home screen, so opening this screen unmounts `useOneSignal` (its listeners are removed) and going back mounts it again.
+- `BackHandler` handles the Android back button
 - Content: centered text with large font style
 
 ### Dialogs

@@ -1,6 +1,4 @@
-import { NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StatusBar, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -13,9 +11,10 @@ import SecondaryScreen from './src/screens/SecondaryScreen';
 import TooltipHelper from './src/services/TooltipHelper';
 import { AppColors, AppTextStyles } from './src/theme';
 
-const Stack = createNativeStackNavigator();
-
 function App() {
+  // The provider lives only on the home screen, so opening the secondary screen unmounts useOneSignal.
+  const [showSecondary, setShowSecondary] = useState(false);
+
   useEffect(() => {
     void TooltipHelper.getInstance().init();
   }, []);
@@ -24,33 +23,21 @@ function App() {
     <SafeAreaProvider>
       <StatusBar barStyle="light-content" />
       <ToastProvider>
-        <OneSignalProvider>
-          <NavigationContainer>
-            <Stack.Navigator
-              screenOptions={{
-                header: (props) => <AppHeader {...props} />,
-              }}
-            >
-              <Stack.Screen
-                name="Home"
-                component={HomeScreen}
-                options={{
-                  headerTitle: () => (
-                    <View style={headerStyles.container}>
-                      <OneSignalLogo height={22} width={99} style={headerStyles.logo} />
-                      <Text style={headerStyles.subtitle}>React Native</Text>
-                    </View>
-                  ),
-                }}
-              />
-              <Stack.Screen
-                name="Secondary"
-                component={SecondaryScreen}
-                options={{ title: 'Secondary Screen' }}
-              />
-            </Stack.Navigator>
-          </NavigationContainer>
-        </OneSignalProvider>
+        {showSecondary ? (
+          <SecondaryScreen onBack={() => setShowSecondary(false)} />
+        ) : (
+          <OneSignalProvider>
+            <AppHeader
+              title={
+                <View style={headerStyles.container}>
+                  <OneSignalLogo height={22} width={99} style={headerStyles.logo} />
+                  <Text style={headerStyles.subtitle}>React Native</Text>
+                </View>
+              }
+            />
+            <HomeScreen onNextScreen={() => setShowSecondary(true)} />
+          </OneSignalProvider>
+        )}
       </ToastProvider>
     </SafeAreaProvider>
   );
