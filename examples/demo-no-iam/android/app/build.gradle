@@ -1,5 +1,4 @@
 apply plugin: "com.android.application"
-apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
 
 /**
@@ -74,11 +73,11 @@ def enableProguardInReleaseBuilds = true
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
 android {
-    ndkVersion rootProject.ext.ndkVersion
+    ndkVersion = rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.onesignal.sdkdemo"
+    namespace = "com.onesignal.sdkdemo"
     defaultConfig {
         applicationId "com.onesignal.example"
         minSdkVersion rootProject.ext.minSdkVersion
@@ -96,12 +95,12 @@ android {
     }
     buildTypes {
         debug {
-            signingConfig signingConfigs.debug
+            signingConfig = signingConfigs.debug
         }
         release {
             // Caution! In production, you need to generate your own keystore file.
             // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            signingConfig = signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
@@ -113,10 +112,10 @@ android {
     if (project.hasProperty('ciSingleAbi')) {
         splits {
             abi {
-                enable true
+                enable = true
                 reset()
                 include 'arm64-v8a'
-                universalApk false
+                universalApk = false
             }
         }
     }
