@@ -5,13 +5,13 @@ import { StatusBar, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import AppHeader from './src/components/AppHeader';
-import OneSignalIcon from './src/components/OneSignalIcon';
+import OneSignalLogo from './src/components/OneSignalLogo';
 import { ToastProvider } from './src/components/ToastProvider';
 import { OneSignalProvider } from './src/hooks/useOneSignal';
 import HomeScreen from './src/screens/HomeScreen';
 import SecondaryScreen from './src/screens/SecondaryScreen';
 import TooltipHelper from './src/services/TooltipHelper';
-import { AppTextStyles, font } from './src/theme';
+import { AppColors, AppTextStyles } from './src/theme';
 
 const Stack = createNativeStackNavigator();
 
@@ -37,15 +37,8 @@ function App() {
                 options={{
                   headerTitle: () => (
                     <View style={headerStyles.container}>
-                      <OneSignalIcon height={22} width={22} />
-                      <Text
-                        style={[AppTextStyles.headerTitle, font('semibold'), headerStyles.brand]}
-                      >
-                        OneSignal
-                      </Text>
-                      <Text style={[AppTextStyles.headerTitle, headerStyles.platform]}>
-                        React Native
-                      </Text>
+                      <OneSignalLogo height={22} width={99} style={headerStyles.logo} />
+                      <Text style={headerStyles.subtitle}>React Native</Text>
                     </View>
                   ),
                 }}
@@ -68,11 +61,12 @@ const headerStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  brand: {
-    marginLeft: 5,
+  logo: {
+    marginRight: 8,
   },
-  platform: {
-    marginLeft: 8,
+  subtitle: {
+    ...AppTextStyles.bodyLarge,
+    color: AppColors.white,
   },
 });
 

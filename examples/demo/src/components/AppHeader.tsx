@@ -15,7 +15,7 @@ export default function AppHeader({ options, back }: NativeStackHeaderProps) {
     typeof options.headerTitle === 'function' ? (
       options.headerTitle({ children: options.title ?? '', tintColor: AppColors.white })
     ) : (
-      <Text style={AppTextStyles.headerTitle}>{options.headerTitle ?? options.title ?? ''}</Text>
+      <Text style={styles.title}>{options.headerTitle ?? options.title ?? ''}</Text>
     );
 
   return (
@@ -70,5 +70,9 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.6,
+  },
+  title: {
+    ...AppTextStyles.bodyLarge,
+    color: AppColors.white,
   },
 });

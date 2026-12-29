@@ -26,11 +26,11 @@ mv demo examples/demo
 - iOS bundle id and team come from `ios/demo.xcconfig` (`DEMO_BUNDLE_ID` = `com.onesignal.example`, `DEMO_TEAM_ID` = `99SW8E36CT`), with an optional gitignored `ios/local.xcconfig` override. E2E passes `DEMO_BUNDLE_ID=com.onesignal.sdkdemo DEMO_TEAM_ID=DL8TF3X4K3` to xcodebuild.
 - Android applies the Google Services plugin only when `android/app/google-services.json` exists (gitignored), and depends on `firebase-messaging` 25.1.2+ for Firebase Installation ID registration. The `firebase_messaging_installation_id_enabled` manifest flag is off unless Gradle gets `-PFIREBASE_INSTALLATION_ID_ENABLED=true`, which also requires `google-services.json`.
 
-App bar title: the OneSignal icon and the text "OneSignal React Native", with "OneSignal" in semibold. This overrides the shared guide's logo SVG. `src/components/OneSignalIcon.tsx` draws the icon with `react-native-svg`, from `assets/onesignal_logo_icon_white.svg` in `sdk-shared`:
+App bar logo: `src/components/OneSignalLogo.tsx` draws the shared guide's logo SVG with `react-native-svg`. If that file changes, copy its paths over:
 
 ```tsx
-import OneSignalIcon from './src/components/OneSignalIcon';
-<OneSignalIcon width={22} height={22} />;
+import OneSignalLogo from './src/components/OneSignalLogo';
+<OneSignalLogo width={99} height={22} />;
 ```
 
 App icon generation:
@@ -74,7 +74,7 @@ Package scripts (`examples/demo/package.json`):
 Runtime:
 
 - `react-native-onesignal` (local tarball)
-- `react-native-svg` for icons
+- `react-native-svg` for the logo and icons
 - `@react-navigation/native`, `@react-navigation/native-stack` for navigation
 - `react-native-screens`, `react-native-safe-area-context` (navigation peer deps)
 
@@ -369,7 +369,7 @@ examples/demo/
 │       ├── AppHeader.tsx
 │       ├── ToastProvider.tsx
 │       ├── Icon.tsx
-│       ├── OneSignalIcon.tsx
+│       ├── OneSignalLogo.tsx
 │       ├── SectionCard.tsx
 │       ├── ToggleRow.tsx
 │       ├── ActionButton.tsx
