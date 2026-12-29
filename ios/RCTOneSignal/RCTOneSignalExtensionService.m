@@ -8,16 +8,19 @@
 + (void)didReceiveNotificationRequest:(UNNotificationRequest *)request
                           withContent:
                               (UNMutableNotificationContent *_Nullable)content {
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
   [OneSignal didReceiveNotificationExtensionRequest:request
                      withMutableNotificationContent:content];
+#pragma clang diagnostic pop
 }
 
 + (void)didReceiveNotificationRequest:(UNNotificationRequest *)request
                           withContent:
                               (UNMutableNotificationContent *_Nullable)content
                    withContentHandler:
-                       (void (^)(UNNotificationContent *_Nonnull))
-                           contentHandler {
+                       (void (^_Null_unspecified)(
+                           UNNotificationContent *_Nonnull))contentHandler {
   [OneSignal didReceiveNotificationExtensionRequest:request
                      withMutableNotificationContent:content
                                  withContentHandler:contentHandler];

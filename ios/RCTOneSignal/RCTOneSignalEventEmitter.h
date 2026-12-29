@@ -31,11 +31,8 @@ typedef NS_ENUM(NSInteger, OSNotificationEventTypes) {
 
 #define OSEventString(enum) [OSNotificationEventTypesArray objectAtIndex:enum]
 
-@protocol OSNotificationLifecycleListener;
-
 @interface RCTOneSignalEventEmitter
-    : NativeOneSignalSpecBase <NativeOneSignalSpec,
-                               OSNotificationLifecycleListener>
+    : NativeOneSignalSpecBase <NativeOneSignalSpec>
 
 + (void)sendEventWithName:(NSString *)name withBody:(NSDictionary *)body;
 
