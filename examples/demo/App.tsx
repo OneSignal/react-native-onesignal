@@ -38,8 +38,14 @@ function App() {
                   headerTitle: () => (
                     <View style={headerStyles.container}>
                       <OneSignalIcon height={22} width={22} />
-                      <Text style={[AppTextStyles.headerTitle, font('semibold')]}>OneSignal</Text>
-                      <Text style={AppTextStyles.headerTitle}>React Native</Text>
+                      <Text
+                        style={[AppTextStyles.headerTitle, font('semibold'), headerStyles.brand]}
+                      >
+                        OneSignal
+                      </Text>
+                      <Text style={[AppTextStyles.headerTitle, headerStyles.platform]}>
+                        React Native
+                      </Text>
                     </View>
                   ),
                 }}
@@ -61,7 +67,12 @@ const headerStyles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+  },
+  brand: {
+    marginLeft: 5,
+  },
+  platform: {
+    marginLeft: 8,
   },
 });
 
