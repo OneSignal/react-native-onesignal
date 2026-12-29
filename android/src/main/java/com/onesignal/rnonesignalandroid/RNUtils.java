@@ -34,6 +34,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 public class RNUtils {
+    @SuppressWarnings("unchecked")
     public static WritableMap convertHashMapToWritableMap(HashMap<String, Object> hashMap) throws JSONException {
         WritableMap writableMap = Arguments.createMap();
         for (Map.Entry<String, Object> entry : hashMap.entrySet()) {
@@ -314,6 +315,7 @@ public class RNUtils {
         return list;
     }
 
+    @SuppressWarnings("unchecked")
     private static WritableArray convertListToWritableArray(List<Object> list) throws JSONException {
         WritableArray writableArray = Arguments.createArray();
         for (Object item : list) {

@@ -22,7 +22,7 @@ def oneSignalDisableLocation = safeFlagGet('ONESIGNAL_DISABLE_LOCATION', 'onesig
 def oneSignalDisableInAppMessages = safeFlagGet('ONESIGNAL_DISABLE_IN_APP_MESSAGES', 'onesignal.disableInAppMessages')
 
 android {
-    namespace "com.onesignal.rnonesignalandroid"
+    namespace = "com.onesignal.rnonesignalandroid"
     compileSdkVersion safeExtGet('compileSdkVersion', 34)
 
     defaultConfig {

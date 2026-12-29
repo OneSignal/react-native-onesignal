@@ -476,7 +476,7 @@ public class RNOneSignal extends NativeOneSignalSpec
             if (result.isSuccess()) {
                 promise.resolve(result.getData());
             } else {
-                promise.reject(result.getThrowable().getMessage());
+                promise.reject(result.getThrowable());
             }
         }));
     }

@@ -1,5 +1,4 @@
 apply plugin: "com.android.application"
-apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
 
 /**
@@ -87,11 +86,11 @@ if (firebaseInstallationIdEnabled && !hasGoogleServices) {
 def demoBundleId = (findProperty("DEMO_BUNDLE_ID") ?: "").toString().trim()
 
 android {
-    ndkVersion rootProject.ext.ndkVersion
+    ndkVersion = rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.onesignal.sdkdemo"
+    namespace = "com.onesignal.sdkdemo"
     defaultConfig {
         // `react-native run-android` reads the app to launch from this line, so it must stay a string literal.
         applicationId "com.onesignal.example"
@@ -114,12 +113,12 @@ android {
     }
     buildTypes {
         debug {
-            signingConfig signingConfigs.debug
+            signingConfig = signingConfigs.debug
         }
         release {
             // Caution! In production, you need to generate your own keystore file.
             // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            signingConfig = signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
@@ -131,10 +130,10 @@ android {
     if (project.hasProperty('ciSingleAbi')) {
         splits {
             abi {
-                enable true
+                enable = true
                 reset()
                 include 'arm64-v8a'
-                universalApk false
+                universalApk = false
             }
         }
     }
