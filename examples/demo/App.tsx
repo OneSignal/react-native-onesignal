@@ -4,8 +4,8 @@ import React, { useEffect } from 'react';
 import { StatusBar, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import OneSignalLogo from './assets/onesignal_logo.svg';
 import AppHeader from './src/components/AppHeader';
+import OneSignalLogo from './src/components/OneSignalLogo';
 import { ToastProvider } from './src/components/ToastProvider';
 import { OneSignalProvider } from './src/hooks/useOneSignal';
 import HomeScreen from './src/screens/HomeScreen';
