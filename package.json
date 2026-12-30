@@ -61,7 +61,7 @@
   "overrides": {
     "vite": "npm:@voidzero-dev/vite-plus-core@1.5.1"
   },
-  "packageManager": "bun@1.4.5",
+  "packageManager": "bun@1.5.0",
   "codegenConfig": {
     "name": "RNOneSignalSpec",
     "type": "modules",
