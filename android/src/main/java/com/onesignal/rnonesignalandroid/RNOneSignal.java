@@ -70,7 +70,6 @@ import com.onesignal.user.subscriptions.PushSubscriptionChangedState;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicBoolean;
 import org.json.JSONException;
 
 public class RNOneSignal extends NativeOneSignalSpec
@@ -78,11 +77,6 @@ public class RNOneSignal extends NativeOneSignalSpec
     public static final String NAME = "OneSignal";
     private static final String LOCATION_MODULE_NOT_AVAILABLE =
             "OneSignal location module is not available. Add the location dependency to use OneSignal.Location.";
-
-    // The SDK loads its modules by this class name, so it is stable and kept by R8.
-    private static final boolean IN_APP_MESSAGES_AVAILABLE =
-            isClassAvailable("com.onesignal.inAppMessages.InAppMessagesModule");
-    private static final AtomicBoolean warnedInAppMessagesExcluded = new AtomicBoolean(false);
 
     private boolean oneSignalInitDone;
     private boolean hasSetPermissionObserver = false;
@@ -172,27 +166,6 @@ public class RNOneSignal extends NativeOneSignalSpec
 
     private void logLocationModuleNotAvailable(Throwable throwable) {
         Logging.error(LOCATION_MODULE_NOT_AVAILABLE, throwable);
-    }
-
-    private static boolean isClassAvailable(String className) {
-        try {
-            Class.forName(className, false, RNOneSignal.class.getClassLoader());
-            return true;
-        } catch (ClassNotFoundException e) {
-            return false;
-        }
-    }
-
-    // Without the module, core's MisconfiguredIAMManager throws on every call. Warns once so
-    // apps polling getPaused() don't flood logcat.
-    private static boolean inAppMessagesUsable() {
-        if (!IN_APP_MESSAGES_AVAILABLE && warnedInAppMessagesExcluded.compareAndSet(false, true)) {
-            Logging.warn(
-                    "OneSignal.InAppMessages calls are ignored: the module is excluded from this build "
-                            + "(ONESIGNAL_DISABLE_IN_APP_MESSAGES).",
-                    null);
-        }
-        return IN_APP_MESSAGES_AVAILABLE;
     }
 
     // Gated by the has* flags, not oneSignalInitDone, which stays false when init resolved from the
@@ -296,7 +269,7 @@ public class RNOneSignal extends NativeOneSignalSpec
 
     @Override
     public void addInAppMessageClickListener() {
-        if (!hasAddedInAppMessageClickListener && inAppMessagesUsable()) {
+        if (!hasAddedInAppMessageClickListener) {
             OneSignal.getInAppMessages().addClickListener(rnInAppClickListener);
             hasAddedInAppMessageClickListener = true;
         }
@@ -304,7 +277,7 @@ public class RNOneSignal extends NativeOneSignalSpec
 
     @Override
     public void addInAppMessagesLifecycleListener() {
-        if (!hasAddedInAppMessageLifecycleListener && inAppMessagesUsable()) {
+        if (!hasAddedInAppMessageLifecycleListener) {
             OneSignal.getInAppMessages().addLifecycleListener(rnInAppLifecycleListener);
             hasAddedInAppMessageLifecycleListener = true;
         }
@@ -312,42 +285,37 @@ public class RNOneSignal extends NativeOneSignalSpec
 
     @Override
     public void getPaused(Promise promise) {
-        // An excluded module means no in-app messages can show, matching the iOS SDK stub.
-        promise.resolve(!inAppMessagesUsable() || OneSignal.getInAppMessages().getPaused());
+        promise.resolve(OneSignal.getInAppMessages().getPaused());
     }
 
     @Override
     public void paused(boolean pause) {
-        if (inAppMessagesUsable()) OneSignal.getInAppMessages().setPaused(pause);
+        OneSignal.getInAppMessages().setPaused(pause);
     }
 
     @Override
     public void addTrigger(String key, String value) {
-        if (inAppMessagesUsable()) OneSignal.getInAppMessages().addTrigger(key, value);
+        OneSignal.getInAppMessages().addTrigger(key, value);
     }
 
     @Override
     public void addTriggers(ReadableMap triggers) {
-        if (inAppMessagesUsable()) {
-            OneSignal.getInAppMessages().addTriggers(RNUtils.convertReadableMapIntoStringMap(triggers));
-        }
+        OneSignal.getInAppMessages().addTriggers(RNUtils.convertReadableMapIntoStringMap(triggers));
     }
 
     @Override
     public void removeTrigger(String key) {
-        if (inAppMessagesUsable()) OneSignal.getInAppMessages().removeTrigger(key);
+        OneSignal.getInAppMessages().removeTrigger(key);
     }
 
     @Override
     public void removeTriggers(ReadableArray keys) {
-        if (inAppMessagesUsable()) {
-            OneSignal.getInAppMessages().removeTriggers(RNUtils.convertReadableArrayIntoStringCollection(keys));
-        }
+        OneSignal.getInAppMessages().removeTriggers(RNUtils.convertReadableArrayIntoStringCollection(keys));
     }
 
     @Override
     public void clearTriggers() {
-        if (inAppMessagesUsable()) OneSignal.getInAppMessages().clearTriggers();
+        OneSignal.getInAppMessages().clearTriggers();
     }
 
     @Override
