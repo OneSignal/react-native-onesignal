@@ -5,6 +5,9 @@ on:
   pull_request:
     types: [opened, edited, synchronize]
 
+permissions:
+  pull-requests: read
+
 jobs:
   call:
     uses: OneSignal/sdk-shared/.github/workflows/lint-pr-title.yml@main

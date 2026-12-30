@@ -2,6 +2,7 @@ paths:
   - src
   - android/src/main/java
   - .github/actions
+  - .github/workflows
 
 paths-ignore:
   - 'examples/**/android/**'

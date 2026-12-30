@@ -4,6 +4,8 @@ on:
     types:
       - opened
 
+permissions: {}
+
 jobs:
   add-to-project:
     runs-on: ubuntu-latest
