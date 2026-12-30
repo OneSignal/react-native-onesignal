@@ -47,6 +47,10 @@ on:
         type: string
         default: main
 
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
   determine_version:
     runs-on: ubuntu-latest

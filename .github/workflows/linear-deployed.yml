@@ -4,6 +4,8 @@ on:
   release:
     types: [published, edited]
 
+permissions: {}
+
 jobs:
   linear-deployed:
     uses: OneSignal/sdk-shared/.github/workflows/linear-deployed.yml@main
