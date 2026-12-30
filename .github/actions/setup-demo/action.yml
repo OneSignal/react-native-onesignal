@@ -11,7 +11,7 @@ runs:
   using: 'composite'
   steps:
     - name: Set up Vite+
-      uses: voidzero-dev/setup-vp@v1
+      uses: voidzero-dev/setup-vp@v1.23.1
       with:
         cache: true
         run-install: true
