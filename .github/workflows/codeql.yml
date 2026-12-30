@@ -35,10 +35,9 @@ jobs:
           - language: javascript-typescript
             build-mode: none
             dependency-caching: true
-          - language: java
-            build-mode: none
-            dependency-caching: true
-            # Not analyzing .m (Objective-C) & .h (Objective-C header) files for now unless CodeQL supports it in the future
+            # Not analyzing Java (Android) or .m/.mm/.h (Objective-C) here.
+            # The native code is a thin bridge; the underlying native SDKs
+            # are analyzed in their own repos.
 
     steps:
       - name: Checkout repository
